@@ -2,12 +2,12 @@ import { isPrerender } from '../utils/isPrerender';
 import { PWAPrompt } from './PWAPrompt';
 import { PWAUpdatePrompt } from './PWAUpdatePrompt';
 
-/** Shows one corner box at a time. The next appears when the first is closed. */
+/** The bottom corner of the screen, where the app's own boxes appear one at a time. */
 export function CornerBoxes() {
     if (isPrerender) return null;
 
     return (
-        <div className="fixed inset-x-4 bottom-4 z-[90] md:left-auto md:w-80 [&>*+*]:hidden">
+        <div className="fixed inset-x-4 bottom-4 z-[90] md:left-auto md:w-80">
             <PWAUpdatePrompt />
             <PWAPrompt />
         </div>

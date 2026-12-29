@@ -39,11 +39,11 @@ export function Modal({ label, onClose, className, children }: ModalProps) {
 
     return createPortal(
         <div
-            style={{ paddingTop: stickyAds.top, paddingBottom: stickyAds.bottom }}
-            className="fixed inset-0 z-[120] flex flex-col overflow-y-auto overscroll-contain bg-slate-900/60 backdrop-blur-sm dark:bg-slate-950/80"
+            style={{ top: stickyAds.top, bottom: stickyAds.bottom }}
+            className="fixed inset-x-0 z-[120] overflow-y-auto overscroll-contain bg-slate-900/60 backdrop-blur-sm dark:bg-slate-950/80"
         >
             <div
-                className="flex shrink-0 grow items-center justify-center p-4"
+                className="flex min-h-full items-center justify-center p-4"
                 onClick={(event) => {
                     if (event.target === event.currentTarget) onClose();
                 }}

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { X, type LucideIcon } from 'lucide-react';
+import { useCornerTurn } from '../hooks/useCornerTurn';
 import { useStickyAds } from '../hooks/useStickyAds';
 
 interface CornerBoxProps {
@@ -10,9 +11,12 @@ interface CornerBoxProps {
     action?: { label: string; icon: LucideIcon; onClick: () => void; isBusy?: boolean };
 }
 
-/** A small box in the bottom corner. Show it inside CornerBoxes, which keeps two from overlapping. */
+/** A small box in the bottom corner, shown inside CornerBoxes. Only one is on screen at a time. */
 export function CornerBox({ icon: Icon, title, text, onClose, action }: CornerBoxProps) {
+    const isMyTurn = useCornerTurn();
     const stickyAds = useStickyAds();
+
+    if (!isMyTurn) return null;
 
     return (
         <section
