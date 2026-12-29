@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Brain, ArrowRight, ArrowLeft, Check, X, Calculator } from 'lucide-react';
 import { cn } from '../../utils/cn';
+import { Modal } from '../Modal';
 
 interface KenKenHelpProps {
     onClose: () => void;
@@ -81,72 +82,66 @@ export function KenKenHelp({ onClose }: KenKenHelpProps) {
     };
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 overflow-hidden">
-            <div 
-                className="absolute inset-0 bg-slate-900/40 dark:bg-slate-900/80 backdrop-blur-sm animate-in fade-in duration-300"
-                onClick={onClose}
-            />
-            
-            <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-[24px] shadow-2xl relative overflow-hidden animate-in zoom-in-95 slide-in-from-bottom-5 duration-500 border border-slate-200 dark:border-slate-800">
-                {/* Progress Bar */}
-                <div className="absolute top-0 left-0 right-0 h-1 flex gap-0.5 p-0.5">
-                    {slides.map((_, i) => (
-                        <div 
-                            key={i} 
-                            className={cn(
-                                "flex-1 rounded-full transition-all duration-300",
-                                i <= step ? "bg-blue-500" : "bg-slate-100 dark:bg-slate-800"
-                            )}
-                        />
-                    ))}
+        <Modal label="How to play KenKen" onClose={onClose} className="max-w-md rounded-[24px]">
+            {/* Progress Bar */}
+            <div className="absolute top-0 left-0 right-0 h-1 flex gap-0.5 p-0.5">
+                {slides.map((_, i) => (
+                    <div 
+                        key={i} 
+                        className={cn(
+                            "flex-1 rounded-full transition-all duration-300",
+                            i <= step ? "bg-blue-500" : "bg-slate-100 dark:bg-slate-800"
+                        )}
+                    />
+                ))}
+            </div>
+
+            <div className="p-6 pt-8">
+                <div className="flex justify-between items-start mb-4">
+                    <div className="w-10 h-10 bg-blue-500/10 rounded-xl flex items-center justify-center border border-blue-500/20">
+                        <Brain className="text-blue-500" size={20} />
+                    </div>
+                    <button 
+                        onClick={onClose}
+                        aria-label="Close"
+                        className="-mr-2 -mt-2 flex h-10 w-10 items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
+                    >
+                        <X size={20} />
+                    </button>
                 </div>
 
-                <div className="p-6 pt-8">
-                    <div className="flex justify-between items-start mb-4">
-                        <div className="w-10 h-10 bg-blue-500/10 rounded-xl flex items-center justify-center border border-blue-500/20">
-                            <Brain className="text-blue-500" size={20} />
-                        </div>
-                        <button 
-                            onClick={onClose}
-                            className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
-                        >
-                            <X size={20} />
-                        </button>
+                <div className="min-h-[340px] flex flex-col items-center">
+                    <h2 className="text-xl font-extrabold text-slate-900 dark:text-white mb-2 text-center uppercase tracking-tight italic">
+                        {slides[step].title}
+                    </h2>
+                    <p className="text-slate-500 dark:text-slate-400 text-center text-sm leading-relaxed mb-4 font-medium">
+                        {slides[step].description}
+                    </p>
+                    
+                    <div className="flex-1 w-full flex items-center justify-center">
+                        {slides[step].visual}
                     </div>
+                </div>
 
-                    <div className="min-h-[340px] flex flex-col items-center">
-                        <h2 className="text-xl font-extrabold text-slate-900 dark:text-white mb-2 text-center uppercase tracking-tight italic">
-                            {slides[step].title}
-                        </h2>
-                        <p className="text-slate-500 dark:text-slate-400 text-center text-sm leading-relaxed mb-4 font-medium">
-                            {slides[step].description}
-                        </p>
-                        
-                        <div className="flex-1 w-full flex items-center justify-center">
-                            {slides[step].visual}
-                        </div>
-                    </div>
-
-                    <div className="flex gap-3 mt-6">
-                        {step > 0 && (
-                            <button 
-                                onClick={prev}
-                                className="flex-1 py-3.5 flex items-center justify-center gap-2 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-white rounded-xl font-bold transition-all border border-slate-200 dark:border-slate-700 text-sm"
-                            >
-                                <ArrowLeft size={16} />
-                                Back
-                            </button>
-                        )}
+                <div className="flex gap-3 mt-6">
+                    {step > 0 && (
                         <button 
-                            onClick={next}
-                            className="flex-[2] py-3.5 flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold shadow-lg shadow-blue-500/20 transition-all transform active:scale-95 text-sm"
+                            onClick={prev}
+                            className="flex-1 py-3.5 flex items-center justify-center gap-2 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-white rounded-xl font-bold transition-all border border-slate-200 dark:border-slate-700 text-sm"
                         >
-                            {step === slides.length - 1 ? "Start Training" : "Continue"}
-                            <ArrowRight size={16} />
+                            <ArrowLeft size={16} />
+                            Back
                         </button>
-                    </div>
+                    )}
+                    <button 
+                        onClick={next}
+                        className="flex-[2] py-3.5 flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold shadow-lg shadow-blue-500/20 transition-all transform active:scale-95 text-sm"
+                    >
+                        {step === slides.length - 1 ? "Start Training" : "Continue"}
+                        <ArrowRight size={16} />
+                    </button>
                 </div>
             </div>
-        </div>
+        </Modal>
     );
 }

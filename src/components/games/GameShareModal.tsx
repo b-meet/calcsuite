@@ -4,6 +4,7 @@ import confetti from 'canvas-confetti';
 import { SITE_URL } from '../../config/site';
 import { levelPath, type GameInfo } from '../../games/catalog';
 import { cn } from '../../utils/cn';
+import { Modal } from '../Modal';
 
 interface ShareModalProps {
     onClose: () => void;
@@ -307,99 +308,95 @@ export function GameShareModal({ onClose, info, level, elapsed, streak, date }: 
     };
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            <div className="absolute inset-0 bg-slate-900/40 dark:bg-slate-900/80 backdrop-blur-sm animate-in fade-in duration-300" onClick={onClose} />
+        <Modal label={`Share your ${info.name} time`} onClose={onClose} className="max-w-sm rounded-[24px]">
+            <button onClick={onClose} aria-label="Close" className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-lg text-white/70 hover:text-white">
+                <X size={20} />
+            </button>
 
-            <div className="bg-white dark:bg-slate-900 w-full max-w-sm rounded-[24px] shadow-2xl relative overflow-hidden animate-in zoom-in-95 slide-in-from-bottom-5 duration-500 border border-slate-200 dark:border-slate-800">
-                <button onClick={onClose} className="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 dark:hover:text-white rounded-full z-10">
-                    <X size={20} />
-                </button>
+            {/* Visual Preview Card (CSS-rendered, not captured) */}
+            <div className="mx-4 mt-4 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-md">
+                <div className="bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 p-4 text-white text-center relative overflow-hidden">
+                    <div className="absolute top-0 left-0 w-20 h-20 bg-white/5 rounded-full -translate-x-8 -translate-y-8" />
+                    <div className="absolute bottom-0 right-0 w-24 h-24 bg-white/5 rounded-full translate-x-10 translate-y-10" />
 
-                {/* Visual Preview Card (CSS-rendered, not captured) */}
-                <div className="mx-4 mt-4 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-md">
-                    <div className="bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 p-4 text-white text-center relative overflow-hidden">
-                        <div className="absolute top-0 left-0 w-20 h-20 bg-white/5 rounded-full -translate-x-8 -translate-y-8" />
-                        <div className="absolute bottom-0 right-0 w-24 h-24 bg-white/5 rounded-full translate-x-10 translate-y-10" />
+                    <div className="relative">
+                        <div className="w-12 h-12 mx-auto bg-white/20 rounded-full flex items-center justify-center mb-2">
+                            <span className="text-2xl leading-none">🏆</span>
+                        </div>
+                        <h3 className="text-base font-black uppercase italic tracking-wide mb-0.5">Daily {info.name} complete!</h3>
+                        <p className="text-white/60 text-[10px] font-medium mb-3">{date}</p>
 
-                        <div className="relative">
-                            <div className="w-12 h-12 mx-auto bg-white/20 rounded-full flex items-center justify-center mb-2">
-                                <span className="text-2xl leading-none">🏆</span>
+                        <div className="flex items-center justify-center gap-5 mb-3">
+                            <div className="text-center">
+                                <p className="text-2xl font-black italic">{levelLabel}</p>
+                                <p className="text-[9px] text-white/50 font-bold uppercase tracking-widest">Level</p>
                             </div>
-                            <h3 className="text-base font-black uppercase italic tracking-wide mb-0.5">Daily {info.name} complete!</h3>
-                            <p className="text-white/60 text-[10px] font-medium mb-3">{date}</p>
-
-                            <div className="flex items-center justify-center gap-5 mb-3">
-                                <div className="text-center">
-                                    <p className="text-2xl font-black italic">{levelLabel}</p>
-                                    <p className="text-[9px] text-white/50 font-bold uppercase tracking-widest">Level</p>
-                                </div>
-                                <div className="w-px h-8 bg-white/20" />
-                                <div className="text-center">
-                                    <p className="text-2xl font-black italic font-mono">{elapsed}</p>
-                                    <p className="text-[9px] text-white/50 font-bold uppercase tracking-widest">Time</p>
-                                </div>
-                                <div className="w-px h-8 bg-white/20" />
-                                <div className="text-center">
-                                    <div className="flex items-center justify-center gap-1">
-                                        <span className="text-sm leading-none">⚡</span>
-                                        <p className="text-2xl font-black italic">{streak}</p>
-                                    </div>
-                                    <p className="text-[9px] text-white/50 font-bold uppercase tracking-widest">Streak</p>
-                                </div>
+                            <div className="w-px h-8 bg-white/20" />
+                            <div className="text-center">
+                                <p className="text-2xl font-black italic font-mono">{elapsed}</p>
+                                <p className="text-[9px] text-white/50 font-bold uppercase tracking-widest">Time</p>
                             </div>
-
-                            <div className="bg-white/10 px-3 py-1.5 rounded-full inline-block">
-                                <span className="text-[10px] font-bold tracking-wider">CalcSuite Brain Arena</span>
+                            <div className="w-px h-8 bg-white/20" />
+                            <div className="text-center">
+                                <div className="flex items-center justify-center gap-1">
+                                    <span className="text-sm leading-none">⚡</span>
+                                    <p className="text-2xl font-black italic">{streak}</p>
+                                </div>
+                                <p className="text-[9px] text-white/50 font-bold uppercase tracking-widest">Streak</p>
                             </div>
+                        </div>
+
+                        <div className="bg-white/10 px-3 py-1.5 rounded-full inline-block">
+                            <span className="text-[10px] font-bold tracking-wider">CalcSuite Brain Arena</span>
                         </div>
                     </div>
                 </div>
+            </div>
 
-                {/* Share Buttons */}
-                <div className="p-4 space-y-3">
-                    <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest text-center">
-                        {generating ? 'Generating image…' : 'Share to'}
-                    </p>
+            {/* Share Buttons */}
+            <div className="p-4 space-y-3">
+                <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest text-center">
+                    {generating ? 'Generating image…' : 'Share to'}
+                </p>
 
-                    <div className="grid grid-cols-2 gap-2">
-                        <button onClick={shareWhatsApp} disabled={generating}
-                            className="flex items-center justify-center gap-2.5 p-3 rounded-xl bg-green-50 dark:bg-green-900/20 hover:bg-green-100 dark:hover:bg-green-900/30 border border-green-200/50 dark:border-green-800 transition-all active:scale-95 group disabled:opacity-50">
-                            <svg viewBox="0 0 24 24" className="w-5 h-5 fill-green-600 group-hover:scale-110 transition-transform">
-                                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-                            </svg>
-                            <span className="text-sm font-bold text-green-700 dark:text-green-400">WhatsApp</span>
-                        </button>
+                <div className="grid grid-cols-2 gap-2">
+                    <button onClick={shareWhatsApp} disabled={generating}
+                        className="flex items-center justify-center gap-2.5 p-3 rounded-xl bg-green-50 dark:bg-green-900/20 hover:bg-green-100 dark:hover:bg-green-900/30 border border-green-200/50 dark:border-green-800 transition-all active:scale-95 group disabled:opacity-50">
+                        <svg viewBox="0 0 24 24" className="w-5 h-5 fill-green-600 group-hover:scale-110 transition-transform">
+                            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+                        </svg>
+                        <span className="text-sm font-bold text-green-700 dark:text-green-400">WhatsApp</span>
+                    </button>
 
-                        <button onClick={shareTwitter} disabled={generating}
-                            className="flex items-center justify-center gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-all active:scale-95 group disabled:opacity-50">
-                            <svg viewBox="0 0 24 24" className="w-5 h-5 shrink-0 fill-slate-900 dark:fill-white group-hover:scale-110 transition-transform">
-                                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                            </svg>
-                            <span className="text-sm font-bold text-slate-700 dark:text-slate-300">Post on X</span>
-                        </button>
-                    </div>
+                    <button onClick={shareTwitter} disabled={generating}
+                        className="flex items-center justify-center gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-all active:scale-95 group disabled:opacity-50">
+                        <svg viewBox="0 0 24 24" className="w-5 h-5 shrink-0 fill-slate-900 dark:fill-white group-hover:scale-110 transition-transform">
+                            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                        </svg>
+                        <span className="text-sm font-bold text-slate-700 dark:text-slate-300">Post on X</span>
+                    </button>
+                </div>
 
-                    {/* Copy + Download row */}
-                    <div className="grid grid-cols-2 gap-2">
-                        <button onClick={handleCopy} disabled={generating}
-                            className={cn(
-                                "py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all active:scale-95 border disabled:opacity-50",
-                                copied
-                                    ? "bg-green-50 dark:bg-green-900/20 text-green-600 border-green-200 dark:border-green-800"
-                                    : "bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 border-slate-200 dark:border-slate-700"
-                            )}>
-                            {generating ? <Loader2 size={16} className="animate-spin" /> : <Share2 size={16} />}
-                            {copied ? '✓ Copied!' : 'Copy'}
-                        </button>
+                {/* Copy + Download row */}
+                <div className="grid grid-cols-2 gap-2">
+                    <button onClick={handleCopy} disabled={generating}
+                        className={cn(
+                            "py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all active:scale-95 border disabled:opacity-50",
+                            copied
+                                ? "bg-green-50 dark:bg-green-900/20 text-green-600 border-green-200 dark:border-green-800"
+                                : "bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 border-slate-200 dark:border-slate-700"
+                        )}>
+                        {generating ? <Loader2 size={16} className="animate-spin" /> : <Share2 size={16} />}
+                        {copied ? '✓ Copied!' : 'Copy'}
+                    </button>
 
-                        <button onClick={handleDownload} disabled={generating}
-                            className="py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all active:scale-95 border bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/30 border-blue-200 dark:border-blue-800 disabled:opacity-50">
-                            {generating ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
-                            Save Image
-                        </button>
-                    </div>
+                    <button onClick={handleDownload} disabled={generating}
+                        className="py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all active:scale-95 border bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/30 border-blue-200 dark:border-blue-800 disabled:opacity-50">
+                        {generating ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+                        Save Image
+                    </button>
                 </div>
             </div>
-        </div>
+        </Modal>
     );
 }

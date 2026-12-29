@@ -8,6 +8,7 @@ import { KENKEN } from '../../games/catalog';
 import { cageClue, checkKenKen, generateKenKen } from '../../games/kenken';
 import { useDailyGame } from '../../games/useDailyGame';
 import { cn } from '../../utils/cn';
+import { isPrerender } from '../../utils/isPrerender';
 
 const GUIDE: GuideContent = {
     rules: [
@@ -37,7 +38,7 @@ const VISITED_KEY = 'kenken-visited';
 
 export function KenKen({ level }: { level: string }) {
     const game = useDailyGame({ info: KENKEN, level, create, check: checkKenKen, values: VALUES[level] });
-    const [showHelp, setShowHelp] = useState(() => !localStorage.getItem(VISITED_KEY));
+    const [showHelp, setShowHelp] = useState(() => !isPrerender && !localStorage.getItem(VISITED_KEY));
     const { cages, size } = game.puzzle;
     const isLarge = size > 6;
 
