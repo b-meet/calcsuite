@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Brain, ArrowRight, ArrowLeft, Check, X, Calculator } from 'lucide-react';
-import { cn } from '../utils/cn';
+import { cn } from '../../utils/cn';
 
 interface KenKenHelpProps {
     onClose: () => void;
@@ -12,7 +12,7 @@ export function KenKenHelp({ onClose }: KenKenHelpProps) {
     const slides = [
         {
             title: "Rule 1: Latin Square",
-            description: "Each row and column must contain unique numbers from 1 to 6. No repeats allowed!",
+            description: "Use each number once in every row and column: 1 to 3 in a 3×3 grid, 1 to 5 in a 5×5, 1 to 8 in an 8×8.",
             visual: (
                 <div className="flex flex-col items-center gap-6 my-8">
                     <div className="grid grid-cols-2 gap-2 border-2 border-slate-900 dark:border-slate-500 p-2 rounded-xl bg-slate-50 dark:bg-slate-800/50">
@@ -30,7 +30,7 @@ export function KenKenHelp({ onClose }: KenKenHelpProps) {
         },
         {
             title: "Rule 2: Cage Math",
-            description: "Groups of cells (cages) have a target number and an operator (+, -, x, ÷) in the corner.",
+            description: "Groups of cells (cages) have a target number and an operator (+, −, ×, ÷) in the corner. A full cage that misses its target turns red.",
             visual: (
                 <div className="flex flex-col items-center gap-6 my-8">
                     <div className="grid grid-cols-2 gap-0 border-2 border-slate-900 dark:border-slate-500 rounded-xl overflow-hidden shadow-lg">

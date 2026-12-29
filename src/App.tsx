@@ -13,13 +13,15 @@ import { Resources } from './pages/Resources';
 import { ArticleLayout } from './pages/ArticleLayout';
 import { AlternativesLayout } from './pages/AlternativesLayout';
 import { Directory } from './pages/Directory';
-import { KenKen } from './pages/KenKen';
 import { BrainTrainingHub } from './pages/BrainTrainingHub';
 import { lazy, Suspense, useEffect } from 'react';
 import { usePWAInstall } from './hooks/usePWAInstall';
 import { categories } from './calculators/registry';
 
 import ReactGA from 'react-ga4';
+
+// Their own chunk: most visitors come for a calculator.
+const DailyGamePage = lazy(() => import('./pages/games'));
 
 // Its own chunk: it carries the definitions of every /tools/ calculator.
 const ToolsPage = lazy(() => import('./pages/ToolsPage'));
@@ -106,7 +108,14 @@ function App() {
           <Route path="tools" element={<Navigate to="/directory/" replace />} />
           <Route path="category/basic" element={<Navigate to="/category/math/" replace />} />
           <Route path="salary" element={<Navigate to="/calculator/india-salary/" replace />} />
-          <Route path="brain-training/kenken" element={<KenKen />} />
+          <Route
+            path="brain-training/:gameId"
+            element={
+              <Suspense fallback={<div className="p-8 text-center">Loading...</div>}>
+                <DailyGamePage />
+              </Suspense>
+            }
+          />
           <Route path="brain-training" element={<BrainTrainingHub />} />
           <Route path="alternatives" element={<Navigate to="/resources/" replace />} />
           <Route path="alternatives/:competitorId" element={<AlternativesLayout />} />

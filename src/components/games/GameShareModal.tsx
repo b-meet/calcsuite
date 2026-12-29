@@ -1,12 +1,14 @@
 import { useState, useCallback, useEffect } from 'react';
 import { X, Share2, Download, Loader2 } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { cn } from '../utils/cn';
+import { SITE_URL } from '../../config/site';
+import { levelPath, type GameInfo } from '../../games/catalog';
+import { cn } from '../../utils/cn';
 
 interface ShareModalProps {
-    isOpen: boolean;
     onClose: () => void;
-    size: number;
+    info: GameInfo;
+    level: string;
     elapsed: string;
     streak: number;
     date: string;
@@ -29,7 +31,8 @@ function emojiToImage(emoji: string, sizePx: number): Promise<HTMLImageElement> 
 }
 
 async function generateShareImage(
-    size: number,
+    info: GameInfo,
+    levelLabel: string,
     elapsed: string,
     streak: number,
     date: string
@@ -83,7 +86,7 @@ async function generateShareImage(
         ctx.fillStyle = '#ffffff';
         ctx.font = 'bold italic 20px system-ui, -apple-system, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('PUZZLE COMPLETE!', W / 2, 100);
+        ctx.fillText(`DAILY ${info.name.toUpperCase()} COMPLETE!`, W / 2, 100);
 
         // Date
         ctx.fillStyle = 'rgba(255,255,255,0.6)';
@@ -94,13 +97,13 @@ async function generateShareImage(
         const statsY = 180;
         const colWidth = W / 3;
 
-        // Grid
+        // Level
         ctx.fillStyle = '#ffffff';
         ctx.font = 'bold italic 32px system-ui, -apple-system, sans-serif';
-        ctx.fillText(`${size}×${size}`, colWidth * 0.5, statsY);
+        ctx.fillText(levelLabel, colWidth * 0.5, statsY);
         ctx.fillStyle = 'rgba(255,255,255,0.5)';
         ctx.font = 'bold 9px system-ui, -apple-system, sans-serif';
-        ctx.fillText('GRID', colWidth * 0.5, statsY + 25);
+        ctx.fillText('LEVEL', colWidth * 0.5, statsY + 25);
 
         // Divider 1
         ctx.fillStyle = 'rgba(255,255,255,0.2)';
@@ -154,7 +157,7 @@ async function generateShareImage(
         // ── URL line ──
         ctx.fillStyle = 'rgba(255,255,255,0.35)';
         ctx.font = '10px system-ui, -apple-system, sans-serif';
-        ctx.fillText('calcsuite.in/brain-training/kenken', W / 2, H - 15);
+        ctx.fillText(`${new URL(SITE_URL).host}${info.path}`, W / 2, H - 15);
 
         // Export
         return new Promise(resolve => {
@@ -187,11 +190,10 @@ function roundRect(
 }
 
 // ── Component ────────────────────────────────────────────────────────
-export function KenKenShareModal({ isOpen, onClose, size, elapsed, streak, date }: ShareModalProps) {
+export function GameShareModal({ onClose, info, level, elapsed, streak, date }: ShareModalProps) {
+    const levelLabel = info.levels.find((option) => option.id === level)?.label ?? level;
     const [copied, setCopied] = useState(false);
     const [generating, setGenerating] = useState(false);
-
-    if (!isOpen) return null;
 
     // Trigger confetti on mount
     const triggerConfetti = () => {
@@ -202,7 +204,7 @@ export function KenKenShareModal({ isOpen, onClose, size, elapsed, streak, date 
             colors: ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6']
         };
 
-        function fire(particleRatio: number, opts: any) {
+        function fire(particleRatio: number, opts: confetti.Options) {
             confetti({
                 ...defaults,
                 ...opts,
@@ -222,15 +224,17 @@ export function KenKenShareModal({ isOpen, onClose, size, elapsed, streak, date 
         triggerConfetti();
     }, []);
 
-    const shareText = `🧠 I solved today's ${size}×${size} KenKen in ${elapsed}!\n🔥 Streak: ${streak} day${streak !== 1 ? 's' : ''}\n\nTrain your brain: ${window.location.origin}/brain-training/kenken?size=${size}`;
-    const shareUrl = `${window.location.origin}/brain-training/kenken?size=${size}`;
+    const shareUrl = `${SITE_URL}${levelPath(info, level)}`;
+    const headline = `🧠 I solved today's ${levelLabel} ${info.name} in ${elapsed}!`;
+    const shareText = `${headline}\n🔥 Streak: ${streak} day${streak !== 1 ? 's' : ''}\n\nTrain your brain: ${shareUrl}`;
+    const fileName = `${info.slug}-${level}`;
 
     const getBlob = useCallback(async () => {
         setGenerating(true);
-        const blob = await generateShareImage(size, elapsed, streak, date);
+        const blob = await generateShareImage(info, levelLabel, elapsed, streak, date);
         setGenerating(false);
         return blob;
-    }, [size, elapsed, streak, date]);
+    }, [info, levelLabel, elapsed, streak, date]);
 
     // Download image
     const handleDownload = async () => {
@@ -239,7 +243,7 @@ export function KenKenShareModal({ isOpen, onClose, size, elapsed, streak, date 
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `kenken-${size}x${size}-${date.replace(/\s/g, '-')}.png`;
+        a.download = `${fileName}-${date.replace(/\s/g, '-')}.png`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -250,7 +254,7 @@ export function KenKenShareModal({ isOpen, onClose, size, elapsed, streak, date 
     const shareWithImage = async (fallbackUrl?: string) => {
         const blob = await getBlob();
         if (blob && navigator.canShare) {
-            const file = new File([blob], `kenken-${size}x${size}.png`, { type: 'image/png' });
+            const file = new File([blob], `${fileName}.png`, { type: 'image/png' });
             const shareData = { text: shareText, files: [file] };
             if (navigator.canShare(shareData)) {
                 try {
@@ -269,7 +273,7 @@ export function KenKenShareModal({ isOpen, onClose, size, elapsed, streak, date 
     };
 
     const shareTwitter = () => {
-        const fallback = `https://twitter.com/intent/tweet?text=${encodeURIComponent(`🧠 I solved today's ${size}×${size} KenKen in ${elapsed}! 🔥 Streak: ${streak} days`)}&url=${encodeURIComponent(shareUrl)}`;
+        const fallback = `https://twitter.com/intent/tweet?text=${encodeURIComponent(`${headline} 🔥 Streak: ${streak} day${streak !== 1 ? 's' : ''}`)}&url=${encodeURIComponent(shareUrl)}`;
         shareWithImage(fallback);
     };
 
@@ -321,13 +325,13 @@ export function KenKenShareModal({ isOpen, onClose, size, elapsed, streak, date 
                             <div className="w-12 h-12 mx-auto bg-white/20 rounded-full flex items-center justify-center mb-2">
                                 <span className="text-2xl leading-none">🏆</span>
                             </div>
-                            <h3 className="text-base font-black uppercase italic tracking-wide mb-0.5">Puzzle Complete!</h3>
+                            <h3 className="text-base font-black uppercase italic tracking-wide mb-0.5">Daily {info.name} complete!</h3>
                             <p className="text-white/60 text-[10px] font-medium mb-3">{date}</p>
 
                             <div className="flex items-center justify-center gap-5 mb-3">
                                 <div className="text-center">
-                                    <p className="text-2xl font-black italic">{size}×{size}</p>
-                                    <p className="text-[9px] text-white/50 font-bold uppercase tracking-widest">Grid</p>
+                                    <p className="text-2xl font-black italic">{levelLabel}</p>
+                                    <p className="text-[9px] text-white/50 font-bold uppercase tracking-widest">Level</p>
                                 </div>
                                 <div className="w-px h-8 bg-white/20" />
                                 <div className="text-center">
@@ -368,7 +372,7 @@ export function KenKenShareModal({ isOpen, onClose, size, elapsed, streak, date 
 
                         <button onClick={shareTwitter} disabled={generating}
                             className="flex items-center justify-center gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-all active:scale-95 group disabled:opacity-50">
-                            <svg viewBox="0 0 24 24" className="w-4.5 h-4.5 fill-slate-900 dark:fill-white group-hover:scale-110 transition-transform">
+                            <svg viewBox="0 0 24 24" className="w-5 h-5 shrink-0 fill-slate-900 dark:fill-white group-hover:scale-110 transition-transform">
                                 <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                             </svg>
                             <span className="text-sm font-bold text-slate-700 dark:text-slate-300">Post on X</span>

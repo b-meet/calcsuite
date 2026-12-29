@@ -26,12 +26,14 @@ export function MainLayout() {
     const excludedPaths = ['/terms', '/privacy', '/about', '/contact', '/widget-generator'];
     const showAds = !excludedPaths.some(path => location.pathname.startsWith(path));
 
-    const isToolPage = /^\/(calculator|salary|tools|brain-training\/kenken)(\/|$)/.test(location.pathname);
+    const isGamePage = /^\/brain-training\/[^/]+/.test(location.pathname);
+    const isToolPage = isGamePage || /^\/(calculator|salary|tools)(\/|$)/.test(location.pathname);
 
     return (
         <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col">
             <Sidebar isCollapsed={isCollapsed} onToggle={() => setIsCollapsed(!isCollapsed)} />
-            <KofiWidget />
+            {/* On a phone the floating button would cover a game's number pad. */}
+            {!isGamePage && <KofiWidget />}
             <div className={cn(
                 "min-h-screen flex flex-col transition-all duration-300 ease-in-out",
                 isCollapsed ? "sm:ml-[72px]" : "sm:ml-64"
