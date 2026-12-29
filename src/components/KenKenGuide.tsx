@@ -35,6 +35,10 @@ export function KenKenGuide() {
                         <dd>Yes, at midnight India time, in 3×3, 5×5 and 8×8. Everyone gets the same grid on the same day, so you can compare times.</dd>
                     </div>
                     <div>
+                        <dt className="font-semibold text-slate-900 dark:text-white">Why hasn’t my full grid ended the game?</dt>
+                        <dd>Something in it breaks a rule. Look for red: either a number repeats in a row or column, or a cage doesn’t make its target. Every puzzle has exactly one answer.</dd>
+                    </div>
+                    <div>
                         <dt className="font-semibold text-slate-900 dark:text-white">How is it different from Sudoku?</dt>
                         <dd>Both forbid repeats in rows and columns. KenKen has no boxes and usually no starting numbers. The arithmetic in the cages gives you the clues instead.</dd>
                     </div>

@@ -3,13 +3,13 @@ import { useSearchParams, Link } from 'react-router-dom';
 import { Trophy, Clock, Brain, HelpCircle, Share2, ArrowLeft, Zap, Eraser } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { cn } from '../utils/cn';
-import { generateDailyPuzzle, type KenKenPuzzle } from '../utils/kenkenGenerator';
+import { cageResult, generateDailyPuzzle, puzzleId, type Cage, type KenKenPuzzle } from '../utils/kenkenGenerator';
 import SEO from '../components/SEO';
 import { KenKenGuide } from '../components/KenKenGuide';
 import { KenKenHelp } from '../components/KenKenHelp';
 import { KenKenShareModal } from '../components/KenKenShareModal';
 
-import { getEffectiveStreak, updateStreakAndGetNew, getTodayIST } from '../utils/streak';
+import { getEffectiveStreak, updateStreakAndGetNew } from '../utils/streak';
 
 // ─── Helpers ──────────────────────────────────────────────────────────
 
@@ -26,17 +26,18 @@ function storageKey(size: number, key: string): string {
     return `kenken-${size}-${key}`;
 }
 
-function loadSavedState(size: number) {
-    try {
-        const savedDate = localStorage.getItem(storageKey(size, 'date'));
-        const today = getTodayIST();
+const SIGNS: Record<Cage['operation'], string> = { '+': '+', '-': '−', '*': '×', '/': '÷', none: '' };
 
-        if (savedDate !== today) {
-            // New day — clear old state for this size
+const cageClue = (cage: Cage) => `${cage.target}${SIGNS[cage.operation]}`;
+
+function loadSavedState(size: number, id: string) {
+    try {
+        if (localStorage.getItem(storageKey(size, 'date')) !== id) {
+            // Saved for another puzzle — clear old state for this size
             localStorage.removeItem(storageKey(size, 'grid'));
             localStorage.removeItem(storageKey(size, 'elapsed'));
             localStorage.removeItem(storageKey(size, 'solved'));
-            localStorage.setItem(storageKey(size, 'date'), today);
+            localStorage.setItem(storageKey(size, 'date'), id);
             return { grid: null, elapsed: 0, solved: false };
         }
 
@@ -54,8 +55,9 @@ function loadSavedState(size: number) {
     }
 }
 
-function saveState(size: number, grid: (number | null)[][], elapsed: number, solved: boolean) {
-    localStorage.setItem(storageKey(size, 'date'), getTodayIST());
+/** Saved under the puzzle's own id, not today's date: a page left open past midnight still shows yesterday's. */
+function saveState(size: number, id: string, grid: (number | null)[][], elapsed: number, solved: boolean) {
+    localStorage.setItem(storageKey(size, 'date'), id);
     localStorage.setItem(storageKey(size, 'grid'), JSON.stringify(grid));
     localStorage.setItem(storageKey(size, 'elapsed'), elapsed.toString());
     localStorage.setItem(storageKey(size, 'solved'), solved.toString());
@@ -87,7 +89,7 @@ export function KenKen() {
         const p = generateDailyPuzzle(size);
         setPuzzle(p);
 
-        const saved = loadSavedState(size);
+        const saved = loadSavedState(size, puzzleId(p));
 
         if (saved.grid) {
             setGrid(saved.grid);
@@ -146,21 +148,21 @@ export function KenKen() {
     // ── Save on changes ──────────────────────────────────────────────
     useEffect(() => {
         if (!puzzle) return;
-        saveState(size, grid, elapsed, isSolved);
+        saveState(size, puzzleId(puzzle), grid, elapsed, isSolved);
     }, [grid, elapsed, isSolved, size, puzzle]);
 
     // ── Save on page hide (tab switch, close) ────────────────────────
     useEffect(() => {
         const handleVisibility = () => {
-            if (document.hidden && sessionStartRef.current) {
+            if (document.hidden && puzzle && sessionStartRef.current) {
                 const sessionSeconds = Math.floor((Date.now() - sessionStartRef.current) / 1000);
                 const totalElapsed = baseElapsedRef.current + sessionSeconds;
-                saveState(size, grid, totalElapsed, isSolved);
+                saveState(size, puzzleId(puzzle), grid, totalElapsed, isSolved);
             }
         };
         document.addEventListener('visibilitychange', handleVisibility);
         return () => document.removeEventListener('visibilitychange', handleVisibility);
-    }, [size, grid, isSolved]);
+    }, [size, puzzle, grid, isSolved]);
 
     // ── Error highlighting ───────────────────────────────────────────
     const errorCells = useMemo(() => {
@@ -195,6 +197,22 @@ export function KenKen() {
         return errors;
     }, [grid, size]);
 
+    // Cages that are full but don't make their target
+    const wrongCages = useMemo(() => (puzzle?.cages ?? []).flatMap((cage) => {
+        const values = cage.cells.map(({ r, c }) => grid[r]?.[c] ?? null);
+        if (values.some((value) => value === null)) return [];
+        const result = cageResult(cage.operation, values as number[]);
+        return result === cage.target ? [] : [{ cage, result }];
+    }), [puzzle, grid]);
+
+    const isFull = grid.every((row) => row.every((cell) => cell !== null));
+
+    // Why a full grid isn't solved yet
+    const notSolvedReason = !isFull || isSolved ? null
+        : errorCells.size > 0 ? 'Not solved yet. The red numbers repeat in a row or column.'
+        : wrongCages.length > 0 ? `Not solved yet. The ${cageClue(wrongCages[0].cage)} cage ${wrongCages[0].cage.operation === 'none' ? 'holds' : 'makes'} ${Number(wrongCages[0].result.toFixed(2))}, not ${wrongCages[0].cage.target}.`
+        : null;
+
     // ── Streak ───────────────────────────────────────────────────────
     const updateStreak = () => {
         return updateStreakAndGetNew();
@@ -221,13 +239,7 @@ export function KenKen() {
 
             for (const cage of puzzle.cages) {
                 const values = cage.cells.map(cell => currentGrid[cell.r][cell.c] as number);
-                let result: number;
-                if (cage.operation === 'none') result = values[0];
-                else if (cage.operation === '+') result = values.reduce((a, b) => a + b, 0);
-                else if (cage.operation === '*') result = values.reduce((a, b) => a * b, 1);
-                else if (cage.operation === '-') result = Math.abs(values[0] - values[1]);
-                else result = Math.max(values[0], values[1]) / Math.min(values[0], values[1]);
-                if (result !== cage.target) return;
+                if (cageResult(cage.operation, values) !== cage.target) return;
             }
 
             // Freeze timer
@@ -243,7 +255,7 @@ export function KenKen() {
             updateStreak();
 
             // Save immediately
-            saveState(size, currentGrid, finalElapsed, true);
+            saveState(size, puzzleId(puzzle), currentGrid, finalElapsed, true);
 
             confetti({
                 particleCount: 200,
@@ -358,6 +370,7 @@ export function KenKen() {
                                 const hasRightNeighborInCage = cage?.cells.find(cell => cell.r === r && cell.c === c + 1);
                                 const hasBottomNeighborInCage = cage?.cells.find(cell => cell.r === r + 1 && cell.c === c);
                                 const isSelected = selected?.r === r && selected?.c === c;
+                                const isCageWrong = wrongCages.some((wrong) => wrong.cage === cage);
                                 const hasError = errorCells.has(`${r}-${c}`);
                                 const cellValue = grid[r][c];
 
@@ -376,22 +389,22 @@ export function KenKen() {
                                         className={cn(
                                             'relative aspect-square flex items-center justify-center font-bold cursor-pointer transition-colors duration-150 border border-slate-200/60 dark:border-slate-800/60 select-none',
                                             size > 6 ? 'text-base sm:text-lg' : 'text-xl sm:text-2xl',
-                                            hasError && !isSelected && 'bg-red-50 dark:bg-red-950/40',
-                                            isSelected ? 'bg-blue-100 dark:bg-blue-900/30 ring-2 ring-inset ring-blue-500 z-10' : !hasError && 'hover:bg-slate-50 dark:hover:bg-slate-800/50',
+                                            (hasError || isCageWrong) && !isSelected && 'bg-red-50 dark:bg-red-950/40',
+                                            isSelected ? 'bg-blue-100 dark:bg-blue-900/30 ring-2 ring-inset ring-blue-500 z-10' : !hasError && !isCageWrong && 'hover:bg-slate-50 dark:hover:bg-slate-800/50',
                                             !hasRightNeighborInCage && c < size - 1 && 'border-r-2 border-r-slate-900 dark:border-r-slate-500',
                                             !hasBottomNeighborInCage && r < size - 1 && 'border-b-2 border-b-slate-900 dark:border-b-slate-500',
                                             isSolved && 'pointer-events-none'
                                         )}
                                     >
-                                        {isCageTopLeft && (
+                                        {cage && isCageTopLeft && (
                                             <span
                                                 className={cn(
-                                                    'absolute top-px left-1 font-bold text-slate-500 dark:text-slate-400 leading-none pointer-events-none',
+                                                    'absolute top-1 left-1 font-bold leading-none pointer-events-none',
+                                                    isCageWrong ? 'text-red-600 dark:text-red-400' : 'text-slate-500 dark:text-slate-400',
                                                     size > 6 ? 'text-[7px] sm:text-[8px]' : 'text-[9px] sm:text-[11px]'
                                                 )}
                                             >
-                                                {cage?.target}
-                                                {cage?.operation !== 'none' ? cage?.operation : ''}
+                                                {cageClue(cage)}
                                             </span>
                                         )}
                                         <span
@@ -453,7 +466,7 @@ export function KenKen() {
                 {/* Number Pad */}
                 {!isSolved && (
                     <div className="bg-white dark:bg-slate-900 p-3 sm:p-4 rounded-2xl shadow-lg border border-slate-100 dark:border-slate-800">
-                        <div className={cn('grid gap-2', size <= 5 ? 'grid-cols-6' : 'grid-cols-5 sm:grid-cols-9')}>
+                        <div className={cn('grid gap-2 mx-auto', size === 3 ? 'grid-cols-4 max-w-xs' : size === 5 ? 'grid-cols-6 max-w-md' : 'grid-cols-5 sm:grid-cols-9')}>
                             {Array.from({ length: size }, (_, i) => i + 1).map(num => (
                                 <button
                                     key={num}
@@ -482,6 +495,9 @@ export function KenKen() {
                                 <Eraser size={20} />
                             </button>
                         </div>
+                        <p role="status" className={cn('text-center text-sm font-semibold text-red-600 dark:text-red-400', notSolvedReason && 'mt-3')}>
+                            {notSolvedReason}
+                        </p>
                         {!selected && (
                             <p className="text-center text-[11px] text-slate-400 mt-3 font-medium">
                                 Tap a cell on the grid, then select a number
