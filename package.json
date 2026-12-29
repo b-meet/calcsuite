@@ -22,7 +22,7 @@
     "canvas-confetti": "^1.9.4",
     "chart.js": "^4.5.1",
     "clsx": "^2.1.1",
-    "katex": "^0.16.44",
+    "katex": "^0.18.2",
     "lucide-react": "^0.562.0",
     "mathjs": "^15.1.0",
     "react": "^18.3.1",
