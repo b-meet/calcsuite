@@ -35,6 +35,10 @@ const STATIC_ROUTES = [
     '/resources',
     '/brain-training',
     '/brain-training/kenken',
+    '/brain-training/sudoku',
+    '/brain-training/futoshiki',
+    '/brain-training/skyscrapers',
+    '/brain-training/binary-puzzle',
 ];
 
 function readFile(filePath) {

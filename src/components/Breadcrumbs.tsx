@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronRight, Home } from 'lucide-react';
+import { GAMES } from '../games/catalog';
 import { cn } from '../utils/cn';
 import { calculatorRegistry, categories } from '../calculators/registry';
 import { TOOL_CATEGORIES } from '../tools/links';
@@ -55,7 +56,7 @@ export default function Breadcrumbs({ items, className }: { items?: { label: str
                 const to = '/' + pathnames.slice(0, pathnames.indexOf(value) + 1).join('/') + '/';
                 let displayName = value.charAt(0).toUpperCase() + value.slice(1);
                 if (value === 'brain-training') displayName = 'Brain Arena';
-                if (value === 'kenken') displayName = 'KenKen';
+                displayName = GAMES.find((game) => game.path === to)?.name ?? displayName;
                 displayName = blogPosts.find((post) => post.id === value)?.title ?? displayName;
 
                 const category = categories.find(c => c.id === value);

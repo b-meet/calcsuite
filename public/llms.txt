@@ -36,6 +36,17 @@ Each tool page shows its formula, states its assumptions and names the official 
 - [Brokerage calculator](https://calcsuite.in/tools/misc/brokerage/): STT, stamp duty and break-even
 - [All tools](https://calcsuite.in/directory/)
 
+## Daily logic puzzles
+
+New every midnight India time, each with exactly one answer.
+
+- [Brain Arena](https://calcsuite.in/brain-training/): all five
+- [Sudoku](https://calcsuite.in/brain-training/sudoku/): easy, medium and hard
+- [KenKen](https://calcsuite.in/brain-training/kenken/): 3×3, 5×5 and 8×8
+- [Futoshiki](https://calcsuite.in/brain-training/futoshiki/): 4×4, 5×5 and 6×6
+- [Skyscrapers](https://calcsuite.in/brain-training/skyscrapers/): 4×4, 5×5 and 6×6
+- [Binary Puzzle (Takuzu)](https://calcsuite.in/brain-training/binary-puzzle/): 6×6, 8×8 and 10×10
+
 ## Guides
 
 - [All guides](https://calcsuite.in/resources/)

@@ -3,7 +3,8 @@ import { calculatorRegistry } from '../calculators/registry';
 import { alternativesData } from '../content/alternatives/data';
 import SEO from '../components/SEO';
 import { AdBanner } from '../components/AdBanner';
-import { FolderTree, Calculator, ArrowRightCircle, BookOpen } from 'lucide-react';
+import { FolderTree, Calculator, ArrowRightCircle, BookOpen, Brain } from 'lucide-react';
+import { GAMES } from '../games/catalog';
 
 export function Directory() {
     // Simplest and most reliable route mapping to our internal calculators
@@ -74,6 +75,28 @@ export function Directory() {
                 </div>
 
                 <AdBanner />
+
+                <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-8 shadow-sm">
+                    <h2 className="text-2xl font-bold flex items-center gap-3 text-slate-900 dark:text-white mb-6 border-b border-slate-100 dark:border-slate-700 pb-4">
+                        <Brain className="w-6 h-6 text-blue-500" />
+                        <Link to="/brain-training/" className="hover:text-blue-600 dark:hover:text-blue-400">Daily puzzles</Link>
+                        <span className="text-sm font-medium bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 px-3 py-1 rounded-full ml-auto">
+                            {GAMES.length} Games
+                        </span>
+                    </h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-4">
+                        {GAMES.map((game) => (
+                            <Link
+                                key={game.slug}
+                                to={game.path}
+                                className="text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:translate-x-1 transition-all flex items-start gap-2 group text-sm md:text-base font-medium py-1"
+                            >
+                                <ArrowRightCircle className="w-4 h-4 mt-0.5 opacity-0 group-hover:opacity-100 transition-opacity text-blue-500 shrink-0" />
+                                <span>Daily {game.name}</span>
+                            </Link>
+                        ))}
+                    </div>
+                </div>
 
                 {/* Comparison pages */}
                 <div className="bg-blue-50/50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900 rounded-3xl p-8 shadow-sm">

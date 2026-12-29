@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Brain, ArrowRight, ArrowLeft, Check, X, Calculator } from 'lucide-react';
-import { cn } from '../utils/cn';
+import { cn } from '../../utils/cn';
 
 interface KenKenHelpProps {
     onClose: () => void;

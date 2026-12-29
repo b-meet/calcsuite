@@ -7,59 +7,29 @@
  *    two where the answers differ, until exactly one is left.
  */
 
+import { SeededRandom, todayInIndia } from './random';
+import { markRepeats, rowsAndColumns } from './solver';
+import { cellKey, type Cell, type Check, type DailyPuzzle, type Grid } from './types';
+
 export type Operation = '+' | '-' | '*' | '/' | 'none';
 
 export interface Cage {
     id: string;
     target: number;
     operation: Operation;
-    cells: { r: number; c: number }[];
+    cells: Cell[];
 }
 
-export interface KenKenPuzzle {
-    date: string;
-    size: number;
-    solution: number[][];
+export interface KenKenPuzzle extends DailyPuzzle {
     cages: Cage[];
 }
 
-// Simple seed-based random generator (Xorshift)
-class SeededRandom {
-    private seed: number;
+const SIGNS: Record<Operation, string> = { '+': '+', '-': '−', '*': '×', '/': '÷', none: '' };
 
-    constructor(seed: string) {
-        let h = 1779033703 ^ seed.length;
-        for (let i = 0; i < seed.length; i++) {
-            h = Math.imul(h ^ seed.charCodeAt(i), 3432918353);
-            h = (h << 13) | (h >>> 19);
-        }
-        this.seed = h >>> 0;
-    }
-
-    next(): number {
-        this.seed ^= this.seed << 13;
-        this.seed ^= this.seed >>> 17;
-        this.seed ^= this.seed << 5;
-        return (this.seed >>> 0) / 4294967296;
-    }
-
-    shuffle<T>(array: T[]): T[] {
-        const result = [...array];
-        for (let i = result.length - 1; i > 0; i--) {
-            const j = Math.floor(this.next() * (i + 1));
-            [result[i], result[j]] = [result[j], result[i]];
-        }
-        return result;
-    }
-}
-
-type Cell = Cage['cells'][number];
-
-/** Change this when the generator changes, so grids saved for the old puzzle are dropped. */
-const GENERATOR_VERSION = 2;
+export const cageClue = ({ target, operation }: Cage): string => `${target}${SIGNS[operation]}`;
 
 /** What the numbers in a cage make. `-` and `/` ignore the order. */
-export function cageResult(operation: Operation, values: number[]): number {
+function cageResult(operation: Operation, values: number[]): number {
     switch (operation) {
         case '+': return values.reduce((a, b) => a + b, 0);
         case '*': return values.reduce((a, b) => a * b, 1);
@@ -68,9 +38,6 @@ export function cageResult(operation: Operation, values: number[]): number {
         case 'none': return values[0];
     }
 }
-
-/** Identifies one day's puzzle, for matching a saved grid to it. */
-export const puzzleId = (puzzle: KenKenPuzzle): string => `${puzzle.date}/v${GENERATOR_VERSION}`;
 
 /** Every row is the first one moved along by a different amount, so no column can repeat a number. */
 function buildLatinSquare(size: number, rng: SeededRandom): number[][] {
@@ -210,17 +177,7 @@ function findTwoSolutions(size: number, cages: Cage[], maxSteps: number): number
     return steps > maxSteps && found.length < 2 ? null : found;
 }
 
-/** Today in India, as 2026-12-29. */
-function todayInIndia(): string {
-    return new Date().toLocaleDateString('en-GB', {
-        timeZone: 'Asia/Kolkata',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-    }).split('/').reverse().join('-');
-}
-
-export function generateDailyPuzzle(size: number, date: string = todayInIndia()): KenKenPuzzle {
+export function generateKenKen(size: number, date: string = todayInIndia()): KenKenPuzzle {
     const rng = new SeededRandom(`${date}/${size}`);
     const solution = buildLatinSquare(size, rng);
     const cages = buildCagePaths(size, rng).map((path) => makeCage(path, solution, rng));
@@ -251,4 +208,25 @@ export function generateDailyPuzzle(size: number, date: string = todayInIndia())
             cells: [...cage.cells].sort((a, b) => a.r - b.r || a.c - b.c),
         })),
     };
+}
+
+export function checkKenKen({ size, cages }: KenKenPuzzle, grid: Grid): Check {
+    const cells = new Set<string>();
+    const clues = new Set<string>();
+    let reason = markRepeats(grid, rowsAndColumns(size), cells) ? 'The red numbers repeat in a row or column.' : null;
+
+    for (const cage of cages) {
+        const values = cage.cells.map(({ r, c }) => grid[r][c]);
+        if (values.includes(null)) continue;
+
+        const made = cageResult(cage.operation, values as number[]);
+        if (made === cage.target) continue;
+        clues.add(cage.id);
+        cage.cells.forEach(({ r, c }) => cells.add(cellKey(r, c)));
+        reason ??= cage.operation === 'none'
+            ? `The cell marked ${cage.target} has to be ${cage.target}.`
+            : `The ${cageClue(cage)} cage makes ${Number(made.toFixed(2))}, not ${cage.target}.`;
+    }
+
+    return { cells, clues, reason };
 }

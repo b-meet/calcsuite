@@ -13,6 +13,7 @@ import {
     GraduationCap,
     Sunset,
     Brain,
+    Grid3x3,
     ImageDown,
     LineChart
 } from 'lucide-react';
@@ -53,6 +54,13 @@ const hubLinks = [
         icon: Brain,
         color: "text-blue-500",
         bg: "bg-blue-50 dark:bg-blue-900/20"
+    },
+    {
+        title: "Daily Sudoku",
+        path: "/brain-training/sudoku/",
+        icon: Grid3x3,
+        color: "text-teal-500",
+        bg: "bg-teal-50 dark:bg-teal-900/20"
     },
     {
         title: "BMI Calculator",

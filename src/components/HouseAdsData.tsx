@@ -99,8 +99,8 @@ export const SITE_PROMOS: HousePromoDef[] = [
     {
         id: 'brain-arena',
         brand: 'CalcSuite',
-        title: 'Today’s logic puzzle is up',
-        subtitle: 'A new 3×3, 5×5 and 8×8 grid every midnight.',
+        title: 'Today’s logic puzzles are up',
+        subtitle: 'Sudoku, KenKen, Futoshiki, Skyscrapers and Binary. New every midnight.',
         ctaText: 'Play today’s',
         link: '/brain-training/',
         icon: Brain,
