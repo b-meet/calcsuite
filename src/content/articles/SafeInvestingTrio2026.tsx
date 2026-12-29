@@ -1,3 +1,4 @@
+import { ArticleAds } from '../../components/ArticleAds';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, TrendingUp, Lock } from 'lucide-react';
 
@@ -66,6 +67,8 @@ export const SafeInvestingTrio2026 = () => {
                     </p>
                 </div>
             </div>
+
+            <ArticleAds slot={1} />
 
             <h2 id="lock-in-and-liquidity">Lock-in Periods & Liquidity</h2>
             <p>

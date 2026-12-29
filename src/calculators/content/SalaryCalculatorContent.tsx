@@ -208,10 +208,10 @@ const SalaryCalculatorContent = () => {
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {[
-                        { to: '/calculator/india-salary', label: 'In-Hand Salary Calculator', desc: 'Convert CTC to take-home pay (India)' },
-                        { to: '/calculator/india-tax', label: 'Income Tax Calculator', desc: 'Compare old vs new tax regime (India)' },
-                        { to: '/calculator/percentage-change', label: 'Percentage Change Calculator', desc: 'Calculate salary hike percentage' },
-                        { to: '/calculator/inflation', label: 'Inflation Calculator', desc: 'See how salary purchasing power changes over time' },
+                        { to: '/calculator/india-salary/', label: 'In-Hand Salary Calculator', desc: 'Convert CTC to take-home pay (India)' },
+                        { to: '/calculator/india-tax/', label: 'Income Tax Calculator', desc: 'Compare old vs new tax regime (India)' },
+                        { to: '/calculator/percentage-change/', label: 'Percentage Change Calculator', desc: 'Calculate salary hike percentage' },
+                        { to: '/calculator/inflation/', label: 'Inflation Calculator', desc: 'See how salary purchasing power changes over time' },
                     ].map((item, idx) => (
                         <Link
                             key={idx}

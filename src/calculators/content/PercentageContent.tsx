@@ -7,10 +7,10 @@ interface PercentageContentProps {
 }
 
 const relatedCalculators = [
-    { href: '/calculator/percentage-change', label: 'Percentage Change Calculator' },
-    { href: '/calculator/discount', label: 'Discount Calculator' },
-    { href: '/calculator/tip', label: 'Tip Calculator' },
-    { href: '/calculator/india-gst', label: 'GST Calculator' },
+    { href: '/calculator/percentage-change/', label: 'Percentage Change Calculator' },
+    { href: '/calculator/discount/', label: 'Discount Calculator' },
+    { href: '/calculator/tip/', label: 'Tip Calculator' },
+    { href: '/calculator/india-gst/', label: 'GST Calculator' },
 ];
 
 export default function PercentageContent({ calculatorDef }: PercentageContentProps) {

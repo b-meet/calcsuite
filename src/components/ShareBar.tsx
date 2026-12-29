@@ -10,7 +10,8 @@ import { SHARE_TARGETS, type ShareTarget } from './share/shareTargets';
 import { cn } from '../utils/cn';
 
 interface Props {
-    calculatorId: string;
+    /** Leave out for tools that can't be embedded as a widget. */
+    calculatorId?: string;
     calculatorName: string;
     canonicalPath: string;
 }
@@ -75,7 +76,7 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
  * actual answer gets opened, a bare tool link does not.
  */
 export function ShareBar({ calculatorId, calculatorName, canonicalPath }: Props) {
-    const { history } = useCalculatorHistory(calculatorId);
+    const { history } = useCalculatorHistory(calculatorId ?? canonicalPath);
     const live = useCurrentShareableResult();
     const [copied, setCopied] = useState<string | null>(null);
     const [showCite, setShowCite] = useState(false);
@@ -182,13 +183,15 @@ export function ShareBar({ calculatorId, calculatorName, canonicalPath }: Props)
                 )}
 
                 <Group title="Use this tool">
-                    <Link
-                        to={`/widget-generator/?calculator=${encodeURIComponent(calculatorId)}`}
-                        className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 text-[13px] font-semibold text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                    >
-                        <Code2 size={15} />
-                        Embed
-                    </Link>
+                    {calculatorId && (
+                        <Link
+                            to={`/widget-generator/?calculator=${encodeURIComponent(calculatorId)}`}
+                            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 text-[13px] font-semibold text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                        >
+                            <Code2 size={15} />
+                            Embed
+                        </Link>
+                    )}
                     <button
                         type="button"
                         onClick={() => setShowCite(v => !v)}

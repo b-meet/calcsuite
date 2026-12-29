@@ -6,6 +6,7 @@ import {
     Tag
 } from 'lucide-react';
 import { blogPosts } from '../constants/blogPosts';
+import { AdBanner } from '../components/AdBanner';
 
 export function Resources() {
     return (
@@ -67,6 +68,7 @@ export function Resources() {
                 ))}
             </div>
 
+            <AdBanner />
         </div>
     );
 }

@@ -1,3 +1,4 @@
+import { ArticleAds } from '../../components/ArticleAds';
 import { Calendar, CheckCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -80,6 +81,8 @@ export const AgeRequirementsIndia2026 = () => {
                     </li>
                 </ul>
             </div>
+
+            <ArticleAds slot={1} />
 
             <h2 id="aadhaar-verification">3. Aadhaar Card & Identity Documents</h2>
             <p>

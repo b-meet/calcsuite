@@ -15,11 +15,14 @@ import { AlternativesLayout } from './pages/AlternativesLayout';
 import { Directory } from './pages/Directory';
 import { KenKen } from './pages/KenKen';
 import { BrainTrainingHub } from './pages/BrainTrainingHub';
-import { Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { usePWAInstall } from './hooks/usePWAInstall';
+import { categories } from './calculators/registry';
 
 import ReactGA from 'react-ga4';
-import { ToolsPage } from './pages/ToolsPage';
+
+// Its own chunk: it carries the definitions of every /tools/ calculator.
+const ToolsPage = lazy(() => import('./pages/ToolsPage'));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -37,13 +40,13 @@ function ScrollToTop() {
 
 function CalculatorCategoryRedirect() {
   const { calculatorId } = useParams();
-  const categories = ['financial', 'health', 'math', 'other', 'india'];
+  const categoryIds = categories.map((category) => category.id as string);
 
   if (calculatorId) {
     const id = calculatorId.toLowerCase();
 
     // Category redirects
-    if (categories.includes(id)) {
+    if (categoryIds.includes(id)) {
       return <Navigate to={`/category/${id}/`} replace />;
     }
 
@@ -100,9 +103,9 @@ function App() {
           <Route path="resources" element={<Resources />} />
           <Route path="resources/:articleId" element={<ArticleLayout />} />
           <Route path="directory" element={<Directory />} />
-          <Route path="tools" element={<Directory />} />
+          <Route path="tools" element={<Navigate to="/directory/" replace />} />
           <Route path="category/basic" element={<Navigate to="/category/math/" replace />} />
-          <Route path="salary" element={<Navigate to="/calculator/salary/" replace />} />
+          <Route path="salary" element={<Navigate to="/calculator/india-salary/" replace />} />
           <Route path="brain-training/kenken" element={<KenKen />} />
           <Route path="brain-training" element={<BrainTrainingHub />} />
           <Route path="alternatives" element={<Navigate to="/resources/" replace />} />

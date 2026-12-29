@@ -1,316 +1,191 @@
 import { useState } from 'react';
-import { Briefcase, TrendingUp, Info } from 'lucide-react';
+import { Briefcase, TrendingUp } from 'lucide-react';
 import { useCalculatorHistory, type HistoryItem } from '../../hooks/useCalculatorHistory';
+import { useShareableResult } from '../../hooks/useShareableResult';
 import { CalculationHistory } from '../../components/CalculationHistory';
+import { computeInHand, formatInr, type PfMode } from '../../utils/indiaSalary';
+import { TAX_YEAR } from '../../utils/indiaTax';
 
 interface SalaryScenarioData {
     ctc?: number;
     bonus?: number;
     professionalTax?: number;
+    basicPercent?: number;
+    pfMode?: PfMode;
     viewMode?: 'monthly' | 'yearly';
 }
 
-interface SalaryHistoryInputs {
-    ctc: number;
-    bonus: number;
-    professionalTax: number;
-}
+const PF_OPTIONS: { value: PfMode; label: string; hint: string }[] = [
+    { value: 'ceiling', label: 'Capped', hint: '12% of basic, on wages up to ₹25,000 (at most ₹3,000 a month)' },
+    { value: 'full', label: 'Full basic', hint: '12% of your whole basic pay, with no cap' },
+    { value: 'none', label: 'No PF', hint: 'You are not an EPF member' },
+];
+
+const inputClass = 'block w-full px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white';
+const labelClass = 'block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1';
 
 export default function IndiaSalaryCalculator({ scenarioData }: { scenarioData?: SalaryScenarioData }) {
-    const [ctc, setCtc] = useState<number | string>(scenarioData?.ctc ?? 1200000); // Yearly CTC in Rupees
-    const [bonus, setBonus] = useState<number | string>(scenarioData?.bonus ?? 0);
-    const [professionalTax, setProfessionalTax] = useState<number | string>(scenarioData?.professionalTax ?? 200); // Monthly
+    const [ctc, setCtc] = useState(String(scenarioData?.ctc ?? 1200000));
+    const [bonus, setBonus] = useState(String(scenarioData?.bonus ?? 0));
+    const [professionalTax, setProfessionalTax] = useState(String(scenarioData?.professionalTax ?? 200));
+    const [basicPercent, setBasicPercent] = useState(String(scenarioData?.basicPercent ?? 50));
+    const [pfMode, setPfMode] = useState<PfMode>(scenarioData?.pfMode ?? 'ceiling');
     const [viewMode, setViewMode] = useState<'monthly' | 'yearly'>(scenarioData?.viewMode ?? 'monthly');
 
     const { history, addHistory, clearHistory, removeHistoryItem } = useCalculatorHistory('india-salary');
 
-    const calculateSalary = () => {
-        const ctcNum = Number(ctc) || 0;
-        const bonusNum = Number(bonus) || 0;
-        const ptNum = Number(professionalTax) || 0;
-
-        const monthlyCTC = ctcNum / 12;
-        const monthlyBonus = bonusNum / 12;
-
-        // Basic Assumption: Basic is 50% of CTC
-        const basic = monthlyCTC * 0.5;
-        const hra = basic * 0.4; // Assuming Metro 40% (Simplified)
-        const specialAllowance = Math.max(0, monthlyCTC - basic - hra - monthlyBonus);
-
-        // Deductions
-        // PF is 12% of Basic (capped at 1800 if basic > 15000 usually, but let's take flat 12% for simplicity or max cap)
-        const pf = basic * 0.12;
-
-        // Income Tax (Placeholder - normally complex)
-        const incomeTax = 0;
-
-        const totalDeductions = pf + ptNum + incomeTax;
-        const inHand = monthlyCTC - totalDeductions - monthlyBonus;
-
-        return {
-            monthly: {
-                basic,
-                hra,
-                specialAllowance,
-                pf,
-                professionalTax: ptNum,
-                incomeTax,
-                inHand
-            },
-            yearly: {
-                basic: basic * 12,
-                hra: hra * 12,
-                specialAllowance: specialAllowance * 12,
-                pf: pf * 12,
-                professionalTax: ptNum * 12,
-                incomeTax: incomeTax * 12,
-                inHand: inHand * 12
-            }
-        };
+    const inputs = {
+        ctc: Number(ctc) || 0,
+        bonus: Number(bonus) || 0,
+        professionalTax: Number(professionalTax) || 0,
+        basicPercent: Math.min(100, Math.max(0, Number(basicPercent) || 0)),
+        pfMode,
     };
+    const month = computeInHand(inputs);
+    const times = viewMode === 'monthly' ? 1 : 12;
+    const show = (value: number) => formatInr(value * times);
+    const summary = `${formatInr(month.inHand)}/month`;
 
-    const result = calculateSalary();
-    const currentView = result[viewMode];
-
-    const handleSave = () => {
-        addHistory(
-            { ctc: Number(ctc) || 0, bonus: Number(bonus) || 0, professionalTax: Number(professionalTax) || 0 },
-            `₹${Math.round(result.monthly.inHand).toLocaleString('en-IN')}/mo`,
-            `CTC: ₹${((Number(ctc) || 0) / 100000).toFixed(1)}L`
-        );
-    };
+    useShareableResult(inputs.ctc > 0 ? { inputs, summary } : null);
 
     const handleHistorySelect = (item: HistoryItem) => {
-        const inputs = item.inputs as SalaryHistoryInputs;
-        setCtc(inputs.ctc);
-        setBonus(inputs.bonus);
-        setProfessionalTax(inputs.professionalTax);
+        const saved = item.inputs as SalaryScenarioData;
+        setCtc(String(saved.ctc ?? 0));
+        setBonus(String(saved.bonus ?? 0));
+        setProfessionalTax(String(saved.professionalTax ?? 200));
+        setBasicPercent(String(saved.basicPercent ?? 50));
+        setPfMode(saved.pfMode ?? 'ceiling');
     };
 
-    const handleCTCChange = (val: string) => {
-        if (val === '') {
-            setCtc('');
-        } else {
-            setCtc(Number(val));
-        }
-    };
-
-    const handleBonusChange = (val: string) => {
-        if (val === '') {
-            setBonus('');
-        } else {
-            setBonus(Number(val));
-        }
-    };
-
-    const handlePTChange = (val: string) => {
-        if (val === '') {
-            setProfessionalTax('');
-        } else {
-            setProfessionalTax(Number(val));
-        }
-    };
-
-    const formatCurrency = (amount: number) => {
-        return Math.round(amount).toLocaleString('en-IN');
-    };
-
-    // Calculate percentages for Bar Chart
-    // Actually, distinct components of CTC are: Basic + HRA + Special Allowance + Bonus. 
-    // Deductions are taken from these. 
-    // Let's visualize the EARNINGS breakdown: Basic, HRA, Special Allowance.
-    // And DEDUCTIONS: PF, Tax.
-
-    // Better visualization for "Salary Composition":
-    // Show [Basic][HRA][Special][PF][Tax] stacked? 
-    // Let's try to show where the money goes from the Gross Pay.
-    // Gross = Basic + HRA + Special Breakdown.
-    // Let's use the layout: [Basic (Blue)] [HRA (Purple)] [Special (Teal)] [PF (Red)]
-
-    // Normalize for bar chart width
-    const barTotal = result.monthly.basic + result.monthly.hra + result.monthly.specialAllowance;
-    const getPercent = (val: number) => (val / barTotal) * 100;
+    const parts = [
+        { label: 'In hand', value: month.inHand, color: 'bg-blue-500' },
+        { label: 'Your PF', value: month.employeePf, color: 'bg-teal-400' },
+        { label: "Employer's PF", value: month.employerPf, color: 'bg-teal-600' },
+        { label: 'Tax', value: month.incomeTax + month.professionalTax, color: 'bg-rose-500' },
+    ];
+    const partsTotal = parts.reduce((sum, part) => sum + part.value, 0) || 1;
 
     return (
         <div className="max-w-4xl mx-auto space-y-8">
-            <div className="grid md:grid-cols-2 gap-8">
-                {/* Inputs Section */}
-                <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-800 space-y-6">
+            <div className="grid md:grid-cols-2 gap-6">
+                <div className="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-5">
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                            Yearly CTC (₹)
-                        </label>
-                        <input
-                            type="number"
-                            value={ctc === 0 ? '' : ctc}
-                            onChange={(e) => handleCTCChange(e.target.value)}
-                            onFocus={(e) => e.target.value === '0' && setCtc('')}
-                            placeholder="Enter Yearly CTC"
-                            className="block w-full px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-slate-50 dark:bg-slate-800 hover:bg-white dark:hover:bg-slate-700 text-slate-900 dark:text-white"
-                        />
+                        <label htmlFor="ctc" className={labelClass}>Yearly CTC (₹)</label>
+                        <input id="ctc" type="number" inputMode="numeric" min="0" value={ctc} onChange={(e) => setCtc(e.target.value)} className={inputClass} />
+                        {inputs.ctc > 0 && <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{(inputs.ctc / 100000).toLocaleString('en-IN', { maximumFractionDigits: 2 })} LPA</p>}
                     </div>
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                            Annual Variable Pay (Bonus)
-                        </label>
-                        <input
-                            type="number"
-                            value={bonus === 0 ? '' : bonus}
-                            onChange={(e) => handleBonusChange(e.target.value)}
-                            onFocus={(e) => e.target.value === '0' && setBonus('')}
-                            placeholder="0"
-                            className="block w-full px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-slate-50 dark:bg-slate-800 hover:bg-white dark:hover:bg-slate-700 text-slate-900 dark:text-white"
-                        />
-                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Deducted from monthly fixed pay calculation</p>
+                        <label htmlFor="bonus" className={labelClass}>Yearly variable pay inside that CTC (₹)</label>
+                        <input id="bonus" type="number" inputMode="numeric" min="0" value={bonus} onChange={(e) => setBonus(e.target.value)} className={inputClass} />
                     </div>
-                    <div>
-                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                            Monthly Professional Tax (₹)
-                        </label>
-                        <input
-                            type="number"
-                            value={professionalTax === 0 ? '' : professionalTax}
-                            onChange={(e) => handlePTChange(e.target.value)}
-                            onFocus={(e) => e.target.value === '0' && setProfessionalTax('')}
-                            placeholder="200"
-                            className="block w-full px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-slate-50 dark:bg-slate-800 hover:bg-white dark:hover:bg-slate-700 text-slate-900 dark:text-white"
-                        />
+                    <fieldset>
+                        <legend className={labelClass}>How your company cuts PF</legend>
+                        <div className="grid grid-cols-3 gap-2">
+                            {PF_OPTIONS.map((option) => (
+                                <button
+                                    key={option.value}
+                                    type="button"
+                                    aria-pressed={pfMode === option.value}
+                                    onClick={() => setPfMode(option.value)}
+                                    className={`rounded-xl border px-2 py-2.5 text-sm font-semibold transition-colors ${pfMode === option.value
+                                        ? 'border-blue-500 bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300'
+                                        : 'border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-300'}`}
+                                >
+                                    {option.label}
+                                </button>
+                            ))}
+                        </div>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">{PF_OPTIONS.find((option) => option.value === pfMode)?.hint}</p>
+                    </fieldset>
+                    <div className="grid grid-cols-2 gap-4">
+                        <div>
+                            <label htmlFor="basic-percent" className={labelClass}>Basic (% of CTC)</label>
+                            <input id="basic-percent" type="number" inputMode="numeric" min="0" max="100" value={basicPercent} onChange={(e) => setBasicPercent(e.target.value)} className={inputClass} />
+                        </div>
+                        <div>
+                            <label htmlFor="professional-tax" className={labelClass}>Professional tax (₹/mo)</label>
+                            <input id="professional-tax" type="number" inputMode="numeric" min="0" value={professionalTax} onChange={(e) => setProfessionalTax(e.target.value)} className={inputClass} />
+                        </div>
                     </div>
-
-                    <div className="flex justify-center pt-2">
-                        <button
-                            onClick={handleSave}
-                            className="w-full py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-colors shadow-lg shadow-blue-200 dark:shadow-blue-900/20 flex items-center justify-center gap-2"
-                        >
-                            <TrendingUp size={18} />
-                            Save to History
-                        </button>
-                    </div>
+                    <button
+                        type="button"
+                        onClick={() => addHistory(inputs, `${formatInr(month.inHand)}/mo`, `CTC: ₹${(inputs.ctc / 100000).toFixed(1)}L`)}
+                        className="w-full py-3 bg-slate-900 dark:bg-slate-700 text-white font-semibold rounded-xl hover:bg-slate-700 dark:hover:bg-slate-600 transition-colors flex items-center justify-center gap-2"
+                    >
+                        <TrendingUp size={18} />
+                        Save to compare
+                    </button>
                 </div>
 
-                {/* Results Section */}
-                <div className="bg-slate-50 dark:bg-slate-900/50 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-6 flex flex-col">
-
-                    {/* Header with Toggle */}
-                    <div className="flex justify-between items-center">
-                        <h3 className="text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                <div className="bg-slate-50 dark:bg-slate-900/50 p-5 sm:p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-5">
+                    <div className="flex justify-between items-center gap-3">
+                        <h2 className="text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2 m-0">
                             <Briefcase className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                            Salary Breakdown
-                        </h3>
+                            Take-home
+                        </h2>
                         <div className="bg-white dark:bg-slate-800 p-1 rounded-lg border border-slate-200 dark:border-slate-700 flex text-xs font-medium">
-                            <button
-                                onClick={() => setViewMode('monthly')}
-                                className={`px-3 py-1.5 rounded-md transition-all ${viewMode === 'monthly'
-                                    ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 shadow-sm'
-                                    : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
-                                    }`}
-                            >
-                                Monthly
-                            </button>
-                            <button
-                                onClick={() => setViewMode('yearly')}
-                                className={`px-3 py-1.5 rounded-md transition-all ${viewMode === 'yearly'
-                                    ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 shadow-sm'
-                                    : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
-                                    }`}
-                            >
-                                Yearly
-                            </button>
+                            {(['monthly', 'yearly'] as const).map((mode) => (
+                                <button
+                                    key={mode}
+                                    type="button"
+                                    aria-pressed={viewMode === mode}
+                                    onClick={() => setViewMode(mode)}
+                                    className={`px-3 py-1.5 rounded-md capitalize ${viewMode === mode ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300' : 'text-slate-500'}`}
+                                >
+                                    {mode}
+                                </button>
+                            ))}
                         </div>
                     </div>
 
-                    {/* Net Salary Highlight - Elite UI */}
-                    <div className="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl p-6 text-white shadow-xl shadow-blue-200 dark:shadow-blue-900/20 relative overflow-hidden group">
-                        <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                            <TrendingUp size={80} />
-                        </div>
-                        <p className="text-blue-100 text-sm font-medium mb-1">
-                            Net {viewMode === 'monthly' ? 'Monthly' : 'Yearly'} In-Hand
-                        </p>
-                        <div className="text-4xl font-bold tracking-tight">
-                            ₹ {formatCurrency(currentView.inHand)}
-                        </div>
-                        <p className="text-blue-200 text-xs mt-2">
-                            *Excludes flexible benefits & variable pay
-                        </p>
+                    <div className="bg-blue-600 rounded-2xl p-5 text-white">
+                        <p className="text-blue-100 text-sm font-medium mb-1">In hand, {viewMode}</p>
+                        <p className="text-4xl font-bold tracking-tight m-0" aria-live="polite">{show(month.inHand)}</p>
+                        {inputs.bonus > 0 && <p className="text-blue-100 text-xs mt-2">Variable pay is left out of this figure. The tax on it is included.</p>}
                     </div>
 
-                    {/* Salary Composition Bar Chart */}
-                    <div className="space-y-2">
-                        <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                            Salary Composition
+                    <div>
+                        <div className="h-3 w-full rounded-full overflow-hidden flex gap-0.5" aria-hidden="true">
+                            {parts.map((part) => (
+                                <div key={part.label} style={{ width: `${(part.value / partsTotal) * 100}%` }} className={part.color} />
+                            ))}
                         </div>
-                        <div className="h-4 w-full bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden flex">
-                            <div style={{ width: `${getPercent(result.monthly.basic)}%` }} className="bg-blue-500 h-full" title="Basic Salary"></div>
-                            <div style={{ width: `${getPercent(result.monthly.hra)}%` }} className="bg-purple-500 h-full" title="HRA"></div>
-                            <div style={{ width: `${getPercent(result.monthly.specialAllowance)}%` }} className="bg-teal-400 h-full" title="Agllowances"></div>
-                            {/* Deductions visual in negative space or just parts of gross? Let's just show earning components for now or it gets complex visually */}
-                        </div>
-                        <div className="flex justify-between text-[10px] text-slate-500 dark:text-slate-400 px-1">
-                            <span className="flex items-center gap-1"><div className="w-2 h-2 rounded-full bg-blue-500"></div> Basic</span>
-                            <span className="flex items-center gap-1"><div className="w-2 h-2 rounded-full bg-purple-500"></div> HRA</span>
-                            <span className="flex items-center gap-1"><div className="w-2 h-2 rounded-full bg-teal-400"></div> Allowance</span>
+                        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600 dark:text-slate-400 mt-2">
+                            {parts.map((part) => (
+                                <span key={part.label} className="flex items-center gap-1.5">
+                                    <span className={`w-2 h-2 rounded-full ${part.color}`} />
+                                    {part.label}
+                                </span>
+                            ))}
                         </div>
                     </div>
 
-                    {/* Breakdown List */}
-                    <div className="space-y-3 pt-2">
-                        {/* Earnings */}
-                        <div className="flex justify-between items-center text-slate-600 dark:text-slate-400">
-                            <span>Basic Salary</span>
-                            <span className="font-medium text-slate-900 dark:text-slate-200">₹ {formatCurrency(currentView.basic)}</span>
-                        </div>
-                        <div className="flex justify-between items-center text-slate-600 dark:text-slate-400">
-                            <span>HRA (40% of Basic)</span>
-                            <span className="font-medium text-slate-900 dark:text-slate-200">₹ {formatCurrency(currentView.hra)}</span>
-                        </div>
-                        <div className="flex justify-between items-center text-slate-600 dark:text-slate-400 group relative">
-                            <span className="flex items-center gap-1 cursor-help decoration-dotted underline decoration-slate-300">
-                                Special Allowance
-                                <Info size={12} className="text-slate-400" />
-                            </span>
-                            <span className="font-medium text-slate-900 dark:text-slate-200">₹ {formatCurrency(currentView.specialAllowance)}</span>
-
-                            {/* Tooltip */}
-                            <div className="absolute bottom-full left-0 mb-2 w-48 bg-slate-800 text-white text-xs rounded-lg p-2 invisible group-hover:visible z-10 opacity-0 group-hover:opacity-100 transition-opacity">
-                                Balancing component. Remaining salary after fixed allocations.
-                            </div>
-                        </div>
-
-                        <div className="border-t border-slate-200 dark:border-slate-700 my-2"></div>
-
-                        {/* Deductions */}
-                        <div className="flex justify-between items-center text-red-500 dark:text-red-400">
-                            <span>PF (12% of Basic)</span>
-                            <span className="font-medium">- ₹ {formatCurrency(currentView.pf)}</span>
-                        </div>
-                        <div className="flex justify-between items-center text-red-500 dark:text-red-400">
-                            <span>Professional Tax</span>
-                            <span className="font-medium">- ₹ {formatCurrency(currentView.professionalTax)}</span>
-                        </div>
-
-                        {/* Income Tax Row with Disclaimer */}
-                        <div className="flex justify-between items-center text-slate-400 dark:text-slate-500 text-sm italic group relative">
-                            <span className="flex items-center gap-1 cursor-help">
-                                Income Tax (TDS)
-                                <Info size={12} />
-                            </span>
-                            <span>~ ₹ {formatCurrency(currentView.incomeTax)}</span>
-                            {/* Tooltip */}
-                            <div className="absolute bottom-full right-0 mb-2 w-56 bg-slate-800 text-white text-xs rounded-lg p-2 invisible group-hover:visible z-10 opacity-0 group-hover:opacity-100 transition-opacity">
-                                Actual tax depends on 80C, HRA exemptions, and Tax Regime (Old/New). Use our Tax Calculator for exact figures.
-                            </div>
-                        </div>
-                    </div>
+                    <dl className="text-sm divide-y divide-slate-200 dark:divide-slate-800">
+                        <Row label="Basic pay" value={show(month.basic)} />
+                        <Row label="HRA (40% of basic)" value={show(month.hra)} />
+                        <Row label="Other allowances" value={show(month.specialAllowance)} />
+                        <Row label="Gross salary" value={show(month.gross)} strong />
+                        <Row label="Your PF" value={`− ${show(month.employeePf)}`} />
+                        <Row label="Professional tax" value={`− ${show(month.professionalTax)}`} />
+                        <Row label="Income tax (new regime)" value={`− ${show(month.incomeTax)}`} />
+                        <Row label="In hand" value={show(month.inHand)} strong />
+                    </dl>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 m-0">
+                        Tax year {TAX_YEAR}. The employer's PF of {show(month.employerPf)} is part of your CTC but goes to your EPF account.
+                    </p>
                 </div>
             </div>
 
-            <CalculationHistory
-                history={history}
-                onSelect={handleHistorySelect}
-                onClear={clearHistory}
-                onRemove={removeHistoryItem}
-            />
+            <CalculationHistory history={history} onSelect={handleHistorySelect} onClear={clearHistory} onRemove={removeHistoryItem} />
+        </div>
+    );
+}
+
+function Row({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {
+    return (
+        <div className={`flex justify-between gap-4 py-2 ${strong ? 'font-semibold text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400'}`}>
+            <dt>{label}</dt>
+            <dd className="tabular-nums whitespace-nowrap">{value}</dd>
         </div>
     );
 }

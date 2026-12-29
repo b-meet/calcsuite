@@ -1,9 +1,12 @@
+import SEO from '../../components/SEO';
+import { CONTENT_UPDATED } from '../../config/contentDates';
 import { Lock, Server, Eye, Cookie } from 'lucide-react';
 import { EXTERNAL_LINKS } from '../../constants/links';
 
 const PrivacyPolicy = () => {
     return (
         <div className="min-h-screen bg-slate-50 py-8 px-2 sm:px-4 lg:px-8">
+            <SEO title="Privacy Policy" description="What CalcSuite stores, what stays in your browser, and how ads and analytics use cookies." canonicalPath="/privacy/" />
             <div className="max-w-4xl mx-auto bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
                 <div className="bg-slate-900 px-4 sm:px-8 py-8 sm:py-10 text-white">
                     <h1 className="text-3xl font-bold mb-4 flex items-center gap-3">
@@ -48,7 +51,7 @@ const PrivacyPolicy = () => {
                         </ul>
                         <div className="bg-blue-50 p-4 rounded-xl border border-blue-100 mt-4 text-sm text-blue-800">
                             <p className="m-0">
-                                This data is used solely to improve our tools and user experience. It is processed by Google and is subject to their privacy policies. If available you can opt out of Google Analytics tracking by using the <a href={EXTERNAL_LINKS.GA_OPT_OUT} target="_blank" rel="noopener noreferrer" className="underline font-medium">Google Analytics Opt-out Browser Add-on</a>.
+                                We use this data to improve our tools. It is processed by Google and is subject to their privacy policies. If available you can opt out of Google Analytics tracking by using the <a href={EXTERNAL_LINKS.GA_OPT_OUT} target="_blank" rel="noopener noreferrer" className="underline font-medium">Google Analytics Opt-out Browser Add-on</a>.
                             </p>
                         </div>
                     </section>
@@ -63,7 +66,17 @@ const PrivacyPolicy = () => {
                     </section>
 
                     <section>
-                        <h2 className="text-2xl font-bold text-slate-900 mb-4">4. Changes to This Policy</h2>
+                        <h2 className="text-2xl font-bold text-slate-900 mb-4">4. Advertising</h2>
+                        <p>
+                            CalcSuite shows ads through Google AdSense. Google and other third-party vendors use cookies to serve ads based on your earlier visits to this site or other sites. Google’s advertising cookies let it and its partners do this.
+                        </p>
+                        <p>
+                            You can turn off personalised ads in <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer" className="underline font-medium">Google’s Ads Settings</a>, or opt out of other vendors at <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer" className="underline font-medium">aboutads.info</a>. Google explains <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer" className="underline font-medium">how it uses data from sites like ours</a>. The numbers you type into a calculator are not sent to advertisers.
+                        </p>
+                    </section>
+
+                    <section>
+                        <h2 className="text-2xl font-bold text-slate-900 mb-4">5. Changes to This Policy</h2>
                         <p>
                             We may update this privacy policy from time to time. We encourage you to review this page periodically for any changes.
                         </p>
@@ -71,7 +84,7 @@ const PrivacyPolicy = () => {
 
                     <section className="border-t border-slate-200 pt-8">
                         <p className="text-sm text-slate-500 text-center">
-                            Last Updated: {new Date().toLocaleDateString()}
+                            Last updated: {CONTENT_UPDATED}
                         </p>
                     </section>
 

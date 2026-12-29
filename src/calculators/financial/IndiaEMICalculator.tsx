@@ -269,7 +269,7 @@ export default function IndiaEMICalculator() {
                                 <div className="bg-indigo-50 dark:bg-indigo-900/10 p-4 rounded-xl border border-indigo-100 dark:border-indigo-800">
                                     <div className="flex items-center justify-between mb-2">
                                         <span className="text-xs font-bold text-indigo-700 dark:text-indigo-300 uppercase tracking-wider">
-                                            Max Potential Tax Benefit (FY 2025-26)
+                                            Max Potential Tax Benefit (old regime)
                                         </span>
                                         {isJointLoan && <span className="text-[10px] bg-indigo-200 dark:bg-indigo-800 text-indigo-800 dark:text-indigo-200 px-2 py-0.5 rounded-full">Joint Loan Applied</span>}
                                     </div>

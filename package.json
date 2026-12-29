@@ -22,7 +22,7 @@
     "canvas-confetti": "^1.9.4",
     "chart.js": "^4.5.1",
     "clsx": "^2.1.1",
-    "katex": "^0.18.2",
+    "katex": "^0.16.47",
     "lucide-react": "^0.562.0",
     "mathjs": "^15.2.0",
     "react": "^18.3.1",
@@ -50,11 +50,11 @@
     "eslint-plugin-react-refresh": "^0.4.24",
     "globals": "^16.5.0",
     "postcss": "^8.5.35",
+    "react-snap": "^1.23.0",
     "tailwindcss": "^3.4.17",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.46.4",
     "vite": "^7.3.8",
-    "vite-plugin-pwa": "^1.2.0",
-    "react-snap": "^1.23.0"
+    "vite-plugin-pwa": "^1.2.0"
   }
 }

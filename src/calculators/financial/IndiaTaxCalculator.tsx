@@ -3,6 +3,7 @@ import { Calculator, CheckCircle2, TrendingUp, Wallet } from 'lucide-react';
 import { useCalculatorHistory } from '../../hooks/useCalculatorHistory';
 import { CalculationHistory } from '../../components/CalculationHistory';
 import { NumericInput } from '../../components/NumericInput';
+import { taxOnTaxableIncome } from '../../utils/indiaTax';
 
 export default function IndiaTaxCalculator({ scenarioData }: { scenarioData?: any }) {
     const [mode, setMode] = useState<'simple' | 'advanced'>(scenarioData?.income ? 'simple' : 'simple');
@@ -35,7 +36,7 @@ export default function IndiaTaxCalculator({ scenarioData }: { scenarioData?: an
     const [homeLoanInterest, setHomeLoanInterest] = useState<number>(0);
 
     // -------------------------------------------------------------------------
-    // Core Calculation Logic (FY 2025-26)
+    // Core Calculation Logic (rates live in utils/indiaTax.ts)
     // -------------------------------------------------------------------------
     const calculateTax = (
         grossIncome: number,
@@ -50,7 +51,6 @@ export default function IndiaTaxCalculator({ scenarioData }: { scenarioData?: an
             homeLoan: number;
         }
     ) => {
-        let taxableIncome = grossIncome;
         let stdDed = 0;
         let totalDeductions = 0;
 
@@ -80,129 +80,21 @@ export default function IndiaTaxCalculator({ scenarioData }: { scenarioData?: an
                 deductions.nps2; // 80CCD(2) allowed in Old too
         }
 
-        taxableIncome = Math.max(0, grossIncome - totalDeductions);
+        const taxableIncome = Math.max(0, grossIncome - totalDeductions);
 
-        // --- 2. Slab Tax Calculation ---
-        let slabTax = 0;
-
-        if (regime === 'new') {
-            // New Regime FY 2025-26 Slabs
-            // 0-4L: 0%
-            // 4-8L: 5%
-            // 8-12L: 10%
-            // 12-16L: 15%
-            // 16-20L: 20%
-            // 20-24L: 25%
-            // >24L: 30%
-
-            let details = taxableIncome;
-            // > 24L
-            if (details > 2400000) {
-                slabTax += (details - 2400000) * 0.30;
-                details = 2400000;
-            }
-            // 20-24L
-            if (details > 2000000) {
-                slabTax += (details - 2000000) * 0.25;
-                details = 2000000;
-            }
-            // 16-20L
-            if (details > 1600000) {
-                slabTax += (details - 1600000) * 0.20;
-                details = 1600000;
-            }
-            // 12-16L
-            if (details > 1200000) {
-                slabTax += (details - 1200000) * 0.15;
-                details = 1200000;
-            }
-            // 8-12L
-            if (details > 800000) {
-                slabTax += (details - 800000) * 0.10;
-                details = 800000;
-            }
-            // 4-8L
-            if (details > 400000) {
-                slabTax += (details - 400000) * 0.05;
-                details = 400000;
-            }
-            // 0-4L -> 0 tax
-        } else {
-            // Old Regime Slabs
-            let basicExemption = 250000;
-            if (ageGroup === '60-79') basicExemption = 300000;
-            if (ageGroup === '80+') basicExemption = 500000;
-
-            let details = taxableIncome;
-
-            if (details > 1000000) {
-                slabTax += (details - 1000000) * 0.30;
-                details = 1000000;
-            }
-            if (details > 500000) {
-                slabTax += (details - 500000) * 0.20;
-                details = 500000;
-            }
-            if (details > basicExemption) {
-                slabTax += (details - basicExemption) * 0.05;
-                details = basicExemption;
-            }
-        }
-
-        // --- 3. Rebate u/s 87A (Resident Indiv Only) ---
-        let taxAfterRebate = slabTax;
-        if (residentialStatus === 'resident') {
-            if (regime === 'new') {
-                // Limit 12L
-                if (taxableIncome <= 1200000) {
-                    taxAfterRebate = 0;
-                } else {
-                    // Marginal Relief for New Regime 87A
-                    // Tax payable shall not exceed income over 12L
-                    const excessIncome = taxableIncome - 1200000;
-                    if (taxAfterRebate > excessIncome) {
-                        taxAfterRebate = excessIncome;
-                    }
-                }
-            } else {
-                // Old Regime Limit 5L, Max Rebate 12.5k
-                if (taxableIncome <= 500000) {
-                    taxAfterRebate = 0;
-                }
-            }
-        }
-
-        // --- 4. Surcharge (Marginal Relief omitted for brevity in MVP but basic logic applies) ---
-        // Rate Logic
-        let surchargeRate = 0;
-        if (taxableIncome > 50000000) surchargeRate = regime === 'new' ? 0.25 : 0.37;
-        else if (taxableIncome > 20000000) surchargeRate = 0.25;
-        else if (taxableIncome > 10000000) surchargeRate = 0.15;
-        else if (taxableIncome > 5000000) surchargeRate = 0.10;
-
-        let surcharge = taxAfterRebate * surchargeRate;
-
-        // Simple Marginal Relief for Surcharge check
-        // If (Income > Threshold), Tax+Surcharge <= (Tax on Threshold + (Income - Threshold))
-        // This requires calculating tax on exact threshold limits.
-        // We will implement a simplified check for the crossing point.
-        // (Skipping full recursive marginal relief for calculator performance/complexity balance in Step 1)
-
-        // --- 5. Cess ---
-        const cess = (taxAfterRebate + surcharge) * 0.04;
+        const tax = taxOnTaxableIncome(taxableIncome, { regime, age: ageGroup, resident: residentialStatus === 'resident' });
 
         return {
             taxableIncome,
-            slabTax,
-            taxAfterRebate,
-            surcharge,
-            cess,
-            total: taxAfterRebate + surcharge + cess,
+            slabTax: tax.slabTax,
+            taxAfterRebate: tax.slabTax - tax.rebate,
+            surcharge: tax.surcharge,
+            cess: tax.cess,
+            total: tax.total,
             stdDed,
             totalDeductions
         };
     };
-
     // -------------------------------------------------------------------------
     // Derived Results
     // -------------------------------------------------------------------------
@@ -237,7 +129,7 @@ export default function IndiaTaxCalculator({ scenarioData }: { scenarioData?: an
             addHistory(
                 { mode, simpleIncome, simpleRegime, residentialStatus, ageGroup, incomeType },
                 `₹${Math.round(simpleResult.total).toLocaleString('en-IN')}`,
-                `Income: ₹${simpleIncome.toLocaleString()} (${simpleRegime} Regime)`
+                `Income: ₹${simpleIncome.toLocaleString('en-IN')} (${simpleRegime} Regime)`
             );
         } else {
             addHistory(
@@ -248,7 +140,7 @@ export default function IndiaTaxCalculator({ scenarioData }: { scenarioData?: an
                     hraExemption, ltaExemption, homeLoanInterest
                 },
                 `₹${Math.round(Math.min(advancedResult.old.total, advancedResult.new.total)).toLocaleString('en-IN')}`,
-                `Gross: ₹${(salaryIncome + interestIncome + otherIncome).toLocaleString()} (${betterRegime})`
+                `Gross: ₹${(salaryIncome + interestIncome + otherIncome).toLocaleString('en-IN')} (${betterRegime})`
             );
         }
     };
@@ -375,34 +267,34 @@ export default function IndiaTaxCalculator({ scenarioData }: { scenarioData?: an
                         <div className="space-y-3 text-sm">
                             <div className="flex justify-between text-slate-600 dark:text-slate-400">
                                 <span>Gross Income</span>
-                                <span>₹ {simpleIncome.toLocaleString()}</span>
+                                <span>₹ {simpleIncome.toLocaleString('en-IN')}</span>
                             </div>
                             <div className="flex justify-between text-green-600 dark:text-green-400 font-medium">
                                 <span>Deductions (Std + others)</span>
-                                <span>- ₹ {simpleResult.totalDeductions.toLocaleString()}</span>
+                                <span>- ₹ {simpleResult.totalDeductions.toLocaleString('en-IN')}</span>
                             </div>
                             <div className="flex justify-between text-slate-900 dark:text-white border-t border-slate-200 dark:border-slate-700 pt-2 font-medium">
                                 <span>Taxable Income</span>
-                                <span>₹ {simpleResult.taxableIncome.toLocaleString()}</span>
+                                <span>₹ {simpleResult.taxableIncome.toLocaleString('en-IN')}</span>
                             </div>
                             <div className="h-px bg-slate-200 dark:bg-slate-700 my-2"></div>
                             <div className="flex justify-between text-slate-600 dark:text-slate-400">
                                 <span>Tax on Income</span>
-                                <span>₹ {simpleResult.taxAfterRebate.toLocaleString()}</span>
+                                <span>₹ {simpleResult.taxAfterRebate.toLocaleString('en-IN')}</span>
                             </div>
                             {simpleResult.surcharge > 0 && (
                                 <div className="flex justify-between text-slate-600 dark:text-slate-400">
                                     <span>Surcharge</span>
-                                    <span>₹ {simpleResult.surcharge.toLocaleString()}</span>
+                                    <span>₹ {simpleResult.surcharge.toLocaleString('en-IN')}</span>
                                 </div>
                             )}
                             <div className="flex justify-between text-slate-600 dark:text-slate-400">
                                 <span>Cess (4%)</span>
-                                <span>₹ {simpleResult.cess.toLocaleString()}</span>
+                                <span>₹ {simpleResult.cess.toLocaleString('en-IN')}</span>
                             </div>
                             <div className="flex justify-between text-xl font-bold text-slate-900 dark:text-white bg-white dark:bg-slate-800 p-3 rounded-xl border border-slate-100 dark:border-slate-700 mt-2">
                                 <span>Net Tax Payable</span>
-                                <span>₹ {Math.round(simpleResult.total).toLocaleString()}</span>
+                                <span>₹ {Math.round(simpleResult.total).toLocaleString('en-IN')}</span>
                             </div>
                         </div>
                     </div>
@@ -493,10 +385,10 @@ export default function IndiaTaxCalculator({ scenarioData }: { scenarioData?: an
                             <div className="relative z-10">
                                 <div className="text-sm text-slate-300 font-medium mb-1">Recommendation</div>
                                 <div className="text-2xl font-bold mb-2 flex items-center gap-2">
-                                    Switch to {betterRegime} <CheckCircle2 className="w-6 h-6 text-green-400" />
+                                    Choose the {betterRegime} <CheckCircle2 className="w-6 h-6 text-green-400" />
                                 </div>
                                 <p className="text-slate-300 text-sm">
-                                    You will save <span className="text-green-400 font-bold text-lg">₹ {Math.round(taxSaved).toLocaleString()}</span> by choosing this regime.
+                                    You will save <span className="text-green-400 font-bold text-lg">₹ {Math.round(taxSaved).toLocaleString('en-IN')}</span> by choosing this regime.
                                 </p>
                             </div>
                             <div className="absolute -right-6 -bottom-6 w-32 h-32 bg-white/5 rounded-full blur-2xl"></div>
@@ -513,29 +405,29 @@ export default function IndiaTaxCalculator({ scenarioData }: { scenarioData?: an
                             <div className="p-4 space-y-4 text-sm">
                                 <div className="grid grid-cols-3 items-center">
                                     <div className="text-slate-600 dark:text-slate-400 font-medium">Taxable Income</div>
-                                    <div className="text-center font-bold text-slate-900 dark:text-white">₹ {Math.round(advancedResult.new.taxableIncome).toLocaleString()}</div>
-                                    <div className="text-center font-bold text-slate-900 dark:text-white">₹ {Math.round(advancedResult.old.taxableIncome).toLocaleString()}</div>
+                                    <div className="text-center font-bold text-slate-900 dark:text-white">₹ {Math.round(advancedResult.new.taxableIncome).toLocaleString('en-IN')}</div>
+                                    <div className="text-center font-bold text-slate-900 dark:text-white">₹ {Math.round(advancedResult.old.taxableIncome).toLocaleString('en-IN')}</div>
                                 </div>
                                 <div className="grid grid-cols-3 items-center text-xs text-slate-400">
                                     <div>Allowed Ded.</div>
-                                    <div className="text-center">- ₹ {advancedResult.new.totalDeductions.toLocaleString()}</div>
-                                    <div className="text-center">- ₹ {advancedResult.old.totalDeductions.toLocaleString()}</div>
+                                    <div className="text-center">- ₹ {advancedResult.new.totalDeductions.toLocaleString('en-IN')}</div>
+                                    <div className="text-center">- ₹ {advancedResult.old.totalDeductions.toLocaleString('en-IN')}</div>
                                 </div>
                                 <div className="h-px bg-slate-100 dark:bg-slate-800"></div>
                                 <div className="grid grid-cols-3 items-center">
                                     <div className="text-slate-600 dark:text-slate-400 font-medium">Income Tax</div>
-                                    <div className="text-center text-slate-900 dark:text-white">₹ {Math.round(advancedResult.new.taxAfterRebate + advancedResult.new.surcharge).toLocaleString()}</div>
-                                    <div className="text-center text-slate-900 dark:text-white">₹ {Math.round(advancedResult.old.taxAfterRebate + advancedResult.old.surcharge).toLocaleString()}</div>
+                                    <div className="text-center text-slate-900 dark:text-white">₹ {Math.round(advancedResult.new.taxAfterRebate + advancedResult.new.surcharge).toLocaleString('en-IN')}</div>
+                                    <div className="text-center text-slate-900 dark:text-white">₹ {Math.round(advancedResult.old.taxAfterRebate + advancedResult.old.surcharge).toLocaleString('en-IN')}</div>
                                 </div>
                                 <div className="grid grid-cols-3 items-center text-xs text-slate-400">
                                     <div>Cess (4%)</div>
-                                    <div className="text-center">₹ {Math.round(advancedResult.new.cess).toLocaleString()}</div>
-                                    <div className="text-center">₹ {Math.round(advancedResult.old.cess).toLocaleString()}</div>
+                                    <div className="text-center">₹ {Math.round(advancedResult.new.cess).toLocaleString('en-IN')}</div>
+                                    <div className="text-center">₹ {Math.round(advancedResult.old.cess).toLocaleString('en-IN')}</div>
                                 </div>
                                 <div className="bg-slate-50 dark:bg-slate-800 p-3 rounded-xl grid grid-cols-3 items-center font-bold text-slate-900 dark:text-white mt-2">
                                     <div>Total Tax</div>
-                                    <div className={`text-center ${betterRegime === 'New Regime' ? 'text-green-600 dark:text-green-400' : ''}`}>₹ {Math.round(advancedResult.new.total).toLocaleString()}</div>
-                                    <div className={`text-center ${betterRegime === 'Old Regime' ? 'text-green-600 dark:text-green-400' : ''}`}>₹ {Math.round(advancedResult.old.total).toLocaleString()}</div>
+                                    <div className={`text-center ${betterRegime === 'New Regime' ? 'text-green-600 dark:text-green-400' : ''}`}>₹ {Math.round(advancedResult.new.total).toLocaleString('en-IN')}</div>
+                                    <div className={`text-center ${betterRegime === 'Old Regime' ? 'text-green-600 dark:text-green-400' : ''}`}>₹ {Math.round(advancedResult.old.total).toLocaleString('en-IN')}</div>
                                 </div>
                             </div>
                         </div>

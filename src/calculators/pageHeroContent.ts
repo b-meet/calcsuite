@@ -1,3 +1,6 @@
+import { salaryHero } from './salaryScenarios';
+import { universityHero } from './education/universities';
+
 export interface HeroExampleRow {
     label: string;
     value: string;
@@ -512,29 +515,29 @@ const baseHeroContent: Record<string, HeroContent> = {
         ],
     },
     'india-salary': {
-        utilityLine: 'Convert CTC into estimated monthly take-home salary after common payroll deductions.',
-        answer: 'An in-hand salary calculator helps you estimate what may actually reach your bank account after PF, taxes, and common salary components are applied. It is useful for comparing offers and budgeting monthly cash flow, but exact take-home pay still varies by structure, state deductions, and payroll policy.',
+        utilityLine: '',
+        answer: 'In-hand salary is your CTC minus the employer’s PF share, your own PF, professional tax and income tax. On a 12 LPA package that is about ₹93,800 a month if PF is capped at the ₹25,000 wage ceiling, or about ₹87,800 if PF is cut on the full basic. No income tax applies at that level under the new regime.',
         chips: SHARED_CHIPS,
-        exampleTitle: 'Worked example',
-        exampleNote: 'Take-home pay is an estimate. Actual payslips vary by salary structure and employer policy.',
+        exampleTitle: 'Worked example: 12 LPA, per month',
+        exampleNote: 'Assumes basic is 50% of CTC, no variable pay, and professional tax of ₹200.',
         exampleRows: [
-            { label: 'CTC', value: 'Rs 12,00,000' },
-            { label: 'Common deductions', value: 'PF, tax, and payroll adjustments' },
-            { label: 'Monthly take-home', value: 'Often around Rs 82,000 to Rs 87,000' },
-            { label: 'Use case', value: 'Compare job offers with more clarity' },
+            { label: 'Monthly CTC', value: '₹1,00,000' },
+            { label: 'Employer’s PF, paid into your EPF account', value: '− ₹3,000' },
+            { label: 'Your PF and professional tax', value: '− ₹3,200' },
+            { label: 'In hand', value: '₹93,800' },
         ],
     },
     'india-tax': {
         utilityLine: 'Estimate income tax and compare old vs new regime from one quick calculator.',
-        answer: 'An income tax calculator helps you estimate tax payable under the old and new tax regime using income, deductions, and standard tax rules. It is useful for planning, but results should be treated as informational estimates because your final tax depends on actual deductions, filing status, and official rules.',
+        answer: 'For tax year 2026-27, a salary up to ₹12.75 lakh has no income tax in the new regime. Above that, tax is charged on the slabs from ₹4 lakh, with relief so that a small raise never costs more than it adds. The old regime only wins if your deductions are large, usually HRA plus a home loan.',
         chips: SHARED_CHIPS,
         exampleTitle: 'Worked example',
         exampleNote: 'Tax output is informational and should be checked against current rules and your filing details.',
         exampleRows: [
             { label: 'Annual income', value: 'Rs 10,00,000' },
-            { label: 'Comparison', value: 'Old regime vs new regime' },
-            { label: 'Checks included', value: 'Standard deduction, cess, and common logic' },
-            { label: 'Use case', value: 'Quick planning before final tax filing' },
+            { label: 'Tax in the new regime', value: '₹0' },
+            { label: 'Tax in the old regime, no deductions', value: '₹1,06,600' },
+            { label: 'No tax in the new regime up to', value: 'A salary of ₹12.75 lakh' },
         ],
     },
 };
@@ -572,93 +575,38 @@ const scenarioOverrides: Record<string, Record<string, HeroOverride>> = {
             ],
         },
     },
-    'india-salary': {
-        '3-lpa-in-hand': {
-            utilityLine: 'Estimate monthly take-home salary for a 3 LPA CTC package in India.',
-            answer: 'A 3 LPA salary does not translate directly into monthly bank credit. This page helps you estimate likely take-home pay after common deductions such as PF and professional tax so you can budget better and understand what a smaller entry-level package may actually feel like in hand.',
-            exampleRows: [
-                { label: 'CTC', value: 'Rs 3,00,000' },
-                { label: 'Common deductions', value: 'PF and payroll adjustments' },
-                { label: 'Estimated in-hand', value: 'Often around Rs 22,000 to Rs 24,000 per month' },
-                { label: 'Use case', value: 'Entry-level offer planning' },
-            ],
-        },
-        '6-lpa-in-hand': {
-            utilityLine: 'Estimate monthly take-home salary for a 6 LPA CTC package in India.',
-            answer: 'A 6 LPA salary can look very different in hand once PF and other payroll deductions are applied. This page helps you estimate monthly take-home pay so you can compare roles, budget expenses, and understand the likely gap between headline CTC and monthly bank credit.',
-            exampleRows: [
-                { label: 'CTC', value: 'Rs 6,00,000' },
-                { label: 'Common deductions', value: 'PF and payroll adjustments' },
-                { label: 'Estimated in-hand', value: 'Often around Rs 42,000 to Rs 46,000 per month' },
-                { label: 'Use case', value: 'Budget and offer comparison' },
-            ],
-        },
-        '9-lpa-in-hand': {
-            utilityLine: 'Estimate monthly take-home salary for a 9 LPA CTC package in India.',
-            answer: 'A 9 LPA package can still produce a lower monthly bank credit than many job seekers expect. This page helps you estimate in-hand salary after common deductions so you can review the likely monthly number and compare offers with a more realistic cash-flow view.',
-            exampleRows: [
-                { label: 'CTC', value: 'Rs 9,00,000' },
-                { label: 'Common deductions', value: 'PF, tax, and payroll adjustments' },
-                { label: 'Estimated in-hand', value: 'Often around Rs 62,000 to Rs 68,000 per month' },
-                { label: 'Use case', value: 'Mid-level offer review' },
-            ],
-        },
-        '12-lpa-in-hand': {
-            utilityLine: 'Estimate monthly take-home salary for a 12 LPA CTC package in India.',
-            answer: 'A 12 LPA salary package can still vary meaningfully in hand depending on structure and deductions. This page helps you estimate the likely monthly take-home amount so you can budget, compare offers, and understand how much of the CTC may actually reach your account each month.',
-            exampleRows: [
-                { label: 'CTC', value: 'Rs 12,00,000' },
-                { label: 'Common deductions', value: 'PF, tax, and payroll adjustments' },
-                { label: 'Estimated in-hand', value: 'Often around Rs 82,000 to Rs 87,000 per month' },
-                { label: 'Use case', value: 'Offer benchmarking and budgeting' },
-            ],
-        },
-        '15-lpa-in-hand': {
-            utilityLine: 'Estimate monthly take-home salary for a 15 LPA CTC package in India.',
-            answer: 'A 15 LPA package can still feel lower in hand after PF, tax, and salary structure changes are applied. This page helps you estimate monthly take-home pay so you can compare offers, plan expenses, and see how headline CTC converts into likely bank credit.',
-            exampleRows: [
-                { label: 'CTC', value: 'Rs 15,00,000' },
-                { label: 'Common deductions', value: 'PF, tax, and payroll adjustments' },
-                { label: 'Estimated in-hand', value: 'Often around Rs 1.0 lakh to Rs 1.07 lakh per month' },
-                { label: 'Use case', value: 'Senior offer planning' },
-            ],
-        },
-        '18-lpa-in-hand': {
-            utilityLine: 'Estimate monthly take-home salary for an 18 LPA CTC package in India.',
-            answer: 'An 18 LPA package can still produce a noticeably lower monthly bank credit after tax and payroll deductions. This page helps you estimate the likely in-hand figure so you can compare roles, judge compensation better, and plan monthly cash flow with a more realistic number.',
-            exampleRows: [
-                { label: 'CTC', value: 'Rs 18,00,000' },
-                { label: 'Common deductions', value: 'PF, tax, and payroll adjustments' },
-                { label: 'Estimated in-hand', value: 'Often around Rs 1.18 lakh to Rs 1.26 lakh per month' },
-                { label: 'Use case', value: 'Higher package comparison' },
-            ],
-        },
-    },
     'india-tax': {
         '10-lakh-salary-tax': {
             utilityLine: 'Estimate tax on a 10 lakh salary and compare old vs new regime quickly.',
-            answer: 'This page helps you estimate tax on a 10 lakh salary in India and compare the old and new regime side by side. It is useful for quick planning, but the final liability can still change based on deductions, exemptions, filing details, and the rules that apply to you.',
+            answer: 'On a ₹10 lakh salary, tax in the new regime is zero for 2026-27. The ₹75,000 standard deduction brings taxable income to ₹9.25 lakh, and the rebate clears all tax up to ₹12 lakh. In the old regime without other deductions you would pay ₹1,06,600.',
             exampleRows: [
-                { label: 'Annual salary', value: 'Rs 10,00,000' },
-                { label: 'Comparison', value: 'Old regime vs new regime' },
-                { label: 'Checks included', value: 'Standard deduction and basic tax logic' },
-                { label: 'Reminder', value: 'Actual payable tax depends on your own deductions' },
+                { label: 'Annual salary', value: '₹10,00,000' },
+                { label: 'Tax in the new regime', value: '₹0' },
+                { label: 'Tax in the old regime, no deductions', value: '₹1,06,600' },
+                { label: 'Better choice', value: 'New regime' },
             ],
         },
         '15-lakh-salary-tax': {
             utilityLine: 'Estimate tax on a 15 lakh salary and compare old vs new regime quickly.',
-            answer: 'This page helps you estimate tax on a 15 lakh salary in India and compare the old and new regime with a quick example. It is useful for fast planning, but your final tax can still vary with deductions, exemptions, filing status, and the rules that finally apply.',
+            answer: 'On a ₹15 lakh salary, tax in the new regime is ₹97,500 for 2026-27, or about ₹8,125 a month. In the old regime without other deductions it is ₹2,57,400, so you would need several lakh of deductions before the old regime wins.',
             exampleRows: [
-                { label: 'Annual salary', value: 'Rs 15,00,000' },
-                { label: 'Comparison', value: 'Old regime vs new regime' },
-                { label: 'Checks included', value: 'Standard deduction and basic tax logic' },
-                { label: 'Reminder', value: 'Actual payable tax depends on your own deductions' },
+                { label: 'Annual salary', value: '₹15,00,000' },
+                { label: 'Tax in the new regime', value: '₹97,500' },
+                { label: 'Tax in the old regime, no deductions', value: '₹2,57,400' },
+                { label: 'New-regime tax per month', value: '₹8,125' },
             ],
         },
     },
 };
 
 export function getCalculatorHeroContent(calculatorId: string, scenarioId?: string): HeroContent | null {
+    if (calculatorId === 'india-salary' && scenarioId) {
+        const salary = salaryHero(scenarioId);
+        if (salary) return salary;
+    }
+
+    if (calculatorId === 'cgpa-to-percentage') return universityHero(scenarioId) ?? null;
+
     const base = baseHeroContent[calculatorId];
     if (!base) return null;
 

@@ -1,3 +1,4 @@
+import { ArticleAds } from '../../components/ArticleAds';
 import { Link } from 'react-router-dom';
 
 export function HomeLoanEmiHacks2026() {
@@ -24,6 +25,8 @@ export function HomeLoanEmiHacks2026() {
             </section>
 
             <section id="tenure-vs-emi">
+                <ArticleAds slot={1} />
+
                 <h2>Reduce Tenure vs Reduce EMI</h2>
                 <p>
                     When you make a lump-sum prepayment, the bank will ask you a crucial question: <em>"Do you want to reduce your EMI or reduce your tenure?"</em>

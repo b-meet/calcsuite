@@ -11,7 +11,7 @@ interface RelatedCalculatorsProps {
 export default function RelatedCalculators({ currentCalculatorId, category }: RelatedCalculatorsProps) {
     const curatedLinks = RELATED_CALCULATOR_LINKS[currentCalculatorId] || [];
     const curatedIds = curatedLinks
-        .map((item) => item.to.match(/^\/calculator\/([^/]+)$/)?.[1])
+        .map((item) => item.to.match(/^\/calculator\/([^/]+)\/$/)?.[1])
         .filter((id): id is string => Boolean(id));
 
     const curatedRelated = curatedIds.reduce<typeof calculatorRegistry>((acc, id) => {

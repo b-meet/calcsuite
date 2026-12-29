@@ -1,40 +1,40 @@
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
+import os from 'os';
+import { build } from 'esbuild';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const REGISTRY_PATH = path.resolve(__dirname, 'src/calculators/registry.tsx');
-const REFS_PATH = path.resolve(__dirname, 'src/constants/calculatorReferences.ts');
+const TOOL_LINKS_PATH = path.resolve(__dirname, 'src/tools/links.ts');
+const CONTENT_DATES_PATH = path.resolve(__dirname, 'src/config/contentDates.ts');
 const BLOG_POSTS_PATH = path.resolve(__dirname, 'src/constants/blogPosts.ts');
 const ALTERNATIVES_PATH = path.resolve(__dirname, 'src/content/alternatives/data.tsx');
 
-const PUBLIC_SITEMAP_PATH = path.resolve(__dirname, 'public/sitemap.xml');
 const PUBLIC_URLS_TXT_PATH = path.resolve(__dirname, 'public/urls.txt');
 const PUBLIC_ROBOTS_PATH = path.resolve(__dirname, 'public/robots.txt');
 const PUBLIC_REDIRECTS_PATH = path.resolve(__dirname, 'public/_redirects');
 
-const DIST_SITEMAP_PATH = path.resolve(__dirname, 'dist/sitemap.xml');
 const DIST_URLS_TXT_PATH = path.resolve(__dirname, 'dist/urls.txt');
 const DIST_ROBOTS_PATH = path.resolve(__dirname, 'dist/robots.txt');
 const DIST_REDIRECTS_PATH = path.resolve(__dirname, 'dist/_redirects');
 
 const DOMAIN = 'https://calcsuite.in';
-const LASTMOD = new Date().toISOString().slice(0, 10);
 
 const STATIC_ROUTES = [
-    { path: '/', priority: 1.0, changefreq: 'daily' },
-    { path: '/terms', priority: 0.3, changefreq: 'monthly' },
-    { path: '/privacy', priority: 0.3, changefreq: 'monthly' },
-    { path: '/about', priority: 0.5, changefreq: 'monthly' },
-    { path: '/editorial-policy', priority: 0.5, changefreq: 'monthly' },
-    { path: '/contact', priority: 0.5, changefreq: 'monthly' },
-    { path: '/widget-generator', priority: 0.6, changefreq: 'monthly' },
-    { path: '/directory', priority: 0.9, changefreq: 'weekly' },
-    { path: '/resources', priority: 0.9, changefreq: 'weekly' },
-    { path: '/brain-training', priority: 0.7, changefreq: 'weekly' },
-    { path: '/brain-training/kenken', priority: 0.7, changefreq: 'weekly' },
+    '/',
+    '/terms',
+    '/privacy',
+    '/about',
+    '/editorial-policy',
+    '/contact',
+    '/widget-generator',
+    '/directory',
+    '/resources',
+    '/brain-training',
+    '/brain-training/kenken',
 ];
 
 function readFile(filePath) {
@@ -52,28 +52,19 @@ function normalizePath(routePath) {
 
 function toAbsoluteUrl(routePath) {
     const normalized = normalizePath(routePath);
-    // Homepage gets no trailing slash (DOMAIN already ends without one)
-    if (!normalized) {
-        return DOMAIN;
-    }
-    // All other URLs get trailing slash to match canonical URLs in SEO.tsx
+    // Every URL, the homepage included, ends in a slash to match the canonical URLs in SEO.tsx
     return `${DOMAIN}${normalized}/`;
 }
 
-function addUrl(routeMap, { path: routePath, priority, changefreq }) {
+/** `section` is the sitemap file the page goes in. */
+function addUrl(routeMap, section, routePath, lastmod) {
     const normalizedPath = normalizePath(routePath);
 
     if (routeMap.has(normalizedPath)) {
         return;
     }
 
-    routeMap.set(normalizedPath, {
-        path: normalizedPath,
-        loc: toAbsoluteUrl(normalizedPath),
-        priority: priority.toFixed(1),
-        changefreq,
-        lastmod: LASTMOD,
-    });
+    routeMap.set(normalizedPath, { path: normalizedPath, loc: toAbsoluteUrl(normalizedPath), section, lastmod });
 }
 
 function extractRegistryData() {
@@ -123,36 +114,13 @@ function extractRegistryData() {
     };
 }
 
-function extractToolRoutes() {
-    const content = readFile(REFS_PATH);
-    const lines = content.split(/\r?\n/);
-    const toolRoutes = [];
-    let currentCategory = null;
-
-    for (const rawLine of lines) {
-        const line = rawLine.trim();
-        const categoryMatch = line.match(/^([A-Z_]+):\s*\{$/);
-        if (categoryMatch) {
-            currentCategory = categoryMatch[1].toLowerCase();
-            continue;
-        }
-
-        if (currentCategory && (line === '},' || line === '}')) {
-            currentCategory = null;
-            continue;
-        }
-
-        if (!currentCategory) {
-            continue;
-        }
-
-        const toolMatch = line.match(/^([A-Z_]+):\s*"https?:\/\//);
-        if (toolMatch) {
-            toolRoutes.push(`/tools/${currentCategory}/${toolMatch[1].toLowerCase()}`);
-        }
-    }
-
-    return toolRoutes;
+/** For .ts files without imports: bundling one alone gives a module Node can load. */
+async function loadTypeScript(entryPoint) {
+    const outfile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'calcsuite-')), 'module.mjs');
+    await build({ entryPoints: [entryPoint], outfile, bundle: true, format: 'esm', platform: 'node', logLevel: 'error' });
+    const module = await import(pathToFileURL(outfile).href);
+    fs.rmSync(path.dirname(outfile), { recursive: true, force: true });
+    return module;
 }
 
 function extractIds(filePath) {
@@ -161,36 +129,72 @@ function extractIds(filePath) {
     return Array.from(new Set(Array.from(matches, (match) => match[1])));
 }
 
+/** Each article's own date: `updated` if its text was corrected, otherwise `date`. */
+function extractPosts() {
+    return readFile(BLOG_POSTS_PATH).split(/^        id: '/m).slice(1).map((block) => {
+        const date = (block.match(/^        updated: "([^"]+)"/m) ?? block.match(/^        date: "([^"]+)"/m))[1];
+        return { id: block.slice(0, block.indexOf("'")), lastmod: new Date(`${date} 12:00 UTC`).toISOString().slice(0, 10) };
+    });
+}
+
+const XML_HEAD = '<?xml version="1.0" encoding="UTF-8"?>';
+const SITEMAP_NS = 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"';
+
+/** No <priority> or <changefreq>: Google ignores both. */
 function buildSitemapXml(urls) {
-    return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
-        .map(
-            (url) => `    <url>\n        <loc>${url.loc}</loc>\n        <lastmod>${url.lastmod}</lastmod>\n        <changefreq>${url.changefreq}</changefreq>\n        <priority>${url.priority}</priority>\n    </url>`
-        )
+    return `${XML_HEAD}\n<urlset ${SITEMAP_NS}>\n${urls
+        .map((url) => `    <url>\n        <loc>${url.loc}</loc>\n        <lastmod>${url.lastmod}</lastmod>\n    </url>`)
         .join('\n')}\n</urlset>\n`;
 }
 
-function buildRedirects(paths) {
-    const routeRules = [...paths]
-        .filter((routePath) => routePath !== '/' && routePath !== '')
-        .sort((a, b) => b.length - a.length || a.localeCompare(b))
-        .flatMap((routePath) => {
-            // Serve both non-slash and slash versions directly via SPA rewrite
-            // No 301 redirects — avoids "Page with redirect" in Google Search Console
-            return [
-                `${routePath} /index.html 200!`,
-                `${routePath}/ /index.html 200!`
-            ];
-        });
+/**
+ * /sitemap.xml lists one file per section. Search Console can filter its page
+ * indexing report by sitemap, so this shows which section Google is skipping.
+ */
+function buildSitemaps(urls) {
+    const files = [...new Set(urls.map((url) => url.section))].map((section) => {
+        const entries = urls.filter((url) => url.section === section);
+        return {
+            name: `sitemap-${section}.xml`,
+            lastmod: entries.map((entry) => entry.lastmod).sort().at(-1),
+            content: buildSitemapXml(entries),
+        };
+    });
+    const index = `${XML_HEAD}\n<sitemapindex ${SITEMAP_NS}>\n${files
+        .map((file) => `    <sitemap>\n        <loc>${DOMAIN}/${file.name}</loc>\n        <lastmod>${file.lastmod}</lastmod>\n    </sitemap>`)
+        .join('\n')}\n</sitemapindex>\n`;
+
+    return [{ name: 'sitemap.xml', content: index }, ...files];
+}
+
+/**
+ * Cloudflare Pages reads this file. It accepts `source destination code`, with
+ * 301/302 for redirects, and skips lines it can't parse. It has no "301!" form
+ * (that is Netlify's), which is why the old rules here never ran.
+ *
+ * Pages are prerendered to real files, so no 200 rewrites: Cloudflare applies a
+ * rule even when a file exists, and would serve the homepage for every URL.
+ * Unknown paths get dist/404.html with a real 404 status by default.
+ */
+function buildRedirects(toolRedirects, categories) {
+    const moved = {
+        '/alternatives': '/resources/',
+        '/tools': '/directory/',
+        '/salary': '/calculator/india-salary/',
+        '/category/basic': '/category/math/',
+        '/calculator/basic': '/calculator/basic-math/',
+        '/calculator/converter': '/calculator/unit-converter/',
+        '/calculator/date-diff': '/calculator/date-calculator/',
+        '/calculator/emi': '/calculator/india-emi/',
+        ...Object.fromEntries(categories.map((id) => [`/calculator/${id}`, `/category/${id}/`])),
+        ...Object.fromEntries(Object.entries(toolRedirects).map(([from, to]) => [`/tools/${from}`, `/calculator/${to}/`])),
+    };
 
     return [
-        '/calculator/india-salary/:scenario /salary/:scenario 301!',
-        '/alternatives /resources 301!',
-        '/alternatives/ /resources 301!',
-        ...routeRules,
-        '/ /index.html 200!',
-        '/404 /404.html 404',
-        '/404/ /404.html 404',
-        '/* /404.html 404',
+        ...Object.entries(moved).flatMap(([from, to]) => [`${from} ${to} 301`, `${from}/ ${to} 301`]),
+        // Rules with placeholders have to come after the fixed ones.
+        '/calculator/india-salary/:scenario /salary/:scenario/ 301',
+        '/calculator/india-salary/:scenario/ /salary/:scenario/ 301',
         '',
     ].join('\n');
 }
@@ -209,88 +213,54 @@ function syncToDistIfPresent(targetPath, content) {
     writeFileSync(targetPath, content);
 }
 
-function generateSitemap() {
+async function generateSitemap() {
     console.log('Starting sitemap and route manifest generation...');
 
-    const routeMap = new Map();
-    for (const route of STATIC_ROUTES) {
-        addUrl(routeMap, route);
-    }
-
+    const { updatedOn } = await loadTypeScript(CONTENT_DATES_PATH);
+    const { TOOL_CATEGORIES, TOOL_REDIRECTS, toolPath } = await loadTypeScript(TOOL_LINKS_PATH);
     const { categories, calculatorIds, scenarioRoutes } = extractRegistryData();
-    for (const category of categories) {
-        addUrl(routeMap, {
-            path: `/category/${category}`,
-            priority: 0.8,
-            changefreq: 'weekly',
-        });
-    }
 
-    for (const calculatorId of calculatorIds) {
-        addUrl(routeMap, {
-            path: `/calculator/${calculatorId}`,
-            priority: ['india-gst', 'india-emi', 'sip', 'india-tax'].includes(calculatorId) ? 1.0 : 0.7,
-            changefreq: 'weekly',
-        });
-    }
+    const routeMap = new Map();
+    const add = (section, routePath, lastmod = updatedOn(`${normalizePath(routePath)}/`)) => addUrl(routeMap, section, routePath, lastmod);
+
+    STATIC_ROUTES.forEach((route) => add('pages', route));
+    categories.forEach((category) => add('pages', `/category/${category}`));
+    calculatorIds.forEach((id) => add('calculators', `/calculator/${id}`));
 
     for (const { calcId, scenarioId } of scenarioRoutes) {
-        const scenarioPath = calcId === 'india-salary'
-            ? `/salary/${scenarioId}`
-            : `/calculator/${calcId}/${scenarioId}`;
-
-        addUrl(routeMap, {
-            path: scenarioPath,
-            priority: calcId === 'india-salary' ? 0.95 : 0.75,
-            changefreq: 'weekly',
-        });
+        if (calcId === 'india-salary') add('salary', `/salary/${scenarioId}`);
+        else add('calculators', `/calculator/${calcId}/${scenarioId}`);
     }
 
-    for (const toolRoute of extractToolRoutes()) {
-        addUrl(routeMap, {
-            path: toolRoute,
-            priority: 0.8,
-            changefreq: 'weekly',
-        });
+    for (const [category, { tools }] of Object.entries(TOOL_CATEGORIES)) {
+        Object.keys(tools).forEach((slug) => add('tools', toolPath(category, slug)));
     }
 
-    for (const resourceId of extractIds(BLOG_POSTS_PATH)) {
-        addUrl(routeMap, {
-            path: `/resources/${resourceId}`,
-            priority: 0.9,
-            changefreq: 'monthly',
-        });
-    }
-
-    for (const alternativeId of extractIds(ALTERNATIVES_PATH)) {
-        addUrl(routeMap, {
-            path: `/alternatives/${alternativeId}`,
-            priority: 0.8,
-            changefreq: 'monthly',
-        });
-    }
+    extractPosts().forEach((post) => add('guides', `/resources/${post.id}`, post.lastmod));
+    extractIds(ALTERNATIVES_PATH).forEach((id) => add('guides', `/alternatives/${id}`));
 
     const urls = Array.from(routeMap.values()).sort((a, b) => a.path.localeCompare(b.path));
-    const routePaths = urls.map((url) => url.path);
 
-    const sitemapContent = buildSitemapXml(urls);
+    const sitemaps = buildSitemaps(urls);
     const urlsContent = `${urls.map((url) => url.loc).join('\n')}\n`;
     const robotsContent = `User-agent: *\nAllow: /\nSitemap: ${DOMAIN}/sitemap.xml\n`;
-    const redirectsContent = buildRedirects(routePaths);
+    const redirectsContent = buildRedirects(TOOL_REDIRECTS, categories);
 
-    writeFileSync(PUBLIC_SITEMAP_PATH, sitemapContent);
+    for (const { name, content } of sitemaps) {
+        writeFileSync(path.resolve(__dirname, 'public', name), content);
+        syncToDistIfPresent(path.resolve(__dirname, 'dist', name), content);
+    }
     writeFileSync(PUBLIC_URLS_TXT_PATH, urlsContent);
     writeFileSync(PUBLIC_ROBOTS_PATH, robotsContent);
     writeFileSync(PUBLIC_REDIRECTS_PATH, redirectsContent);
 
-    syncToDistIfPresent(DIST_SITEMAP_PATH, sitemapContent);
     syncToDistIfPresent(DIST_URLS_TXT_PATH, urlsContent);
     syncToDistIfPresent(DIST_ROBOTS_PATH, robotsContent);
     syncToDistIfPresent(DIST_REDIRECTS_PATH, redirectsContent);
 
     console.log(`Generated ${urls.length} indexable routes.`);
-    console.log(`Sitemap: ${PUBLIC_SITEMAP_PATH}`);
+    console.log(`Sitemaps: ${sitemaps.map((sitemap) => sitemap.name).join(', ')}`);
     console.log(`Redirects: ${PUBLIC_REDIRECTS_PATH}`);
 }
 
-generateSitemap();
+await generateSitemap();

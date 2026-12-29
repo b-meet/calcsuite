@@ -4,6 +4,8 @@ import { Link } from 'react-router-dom';
 import { cn } from '../utils/cn';
 import SEO from '../components/SEO';
 import { KenKenHelp } from '../components/KenKenHelp';
+import { KenKenGuide } from '../components/KenKenGuide';
+import { AdBanner } from '../components/AdBanner';
 import { getEffectiveStreak } from '../utils/streak';
 
 export function BrainTrainingHub() {
@@ -57,6 +59,8 @@ export function BrainTrainingHub() {
                         </div>
                     </div>
                 </header>
+
+                <AdBanner />
 
                 {/* Challenges Section */}
                 <section className="space-y-8">
@@ -162,6 +166,10 @@ export function BrainTrainingHub() {
 
 
                 </section>
+
+                <div className="max-w-2xl mx-auto">
+                    <KenKenGuide />
+                </div>
             </div>
 
             {/* Interactive How to Play Modal */}

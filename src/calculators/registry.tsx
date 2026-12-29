@@ -1,5 +1,8 @@
-import { Calculator, DollarSign, Activity, Calendar, Lock, Divide, Percent, Scale, Flame, Ruler, TrendingUp, Briefcase, Car, Sunset, GraduationCap, Baby, Triangle, Heart, ArrowLeftRight, Dices, MoreHorizontal, Landmark, Home } from 'lucide-react';
+import { ImageDown, Calculator, DollarSign, Activity, Calendar, Lock, Divide, Percent, Scale, Flame, Ruler, TrendingUp, Briefcase, Car, Sunset, GraduationCap, Baby, Triangle, Heart, ArrowLeftRight, Dices, MoreHorizontal, Landmark, Home } from 'lucide-react';
 import { lazy } from 'react';
+import { salaryScenario } from './salaryScenarios';
+import { universityScenario } from './education/universities';
+import { formulaCalculator, formulaContent } from './formulaTools';
 const PercentageContent = lazy(() => import('./content/PercentageContent'));
 const BasicCalculatorContent = lazy(() => import('./content/BasicCalculatorContent'));
 const ScientificCalculatorContent = lazy(() => import('./content/ScientificCalculatorContent'));
@@ -37,6 +40,7 @@ const GPACalculatorContent = lazy(() => import('./content/GPACalculatorContent')
 const PasswordGeneratorContent = lazy(() => import('./content/PasswordGeneratorContent'));
 const UnitConverterContent = lazy(() => import('./content/UnitConverterContent'));
 const RandomNumberGeneratorContent = lazy(() => import('./content/RandomNumberGeneratorContent'));
+const ImageResizerContent = lazy(() => import('./content/ImageResizerContent'));
 const DateCalculatorContent = lazy(() => import('./content/DateCalculatorContent'));
 
 // Lazy load calculators
@@ -63,6 +67,7 @@ const PercentageCalculator = lazy(() => import('./other/PercentageCalculator'));
 const RandomNumberGenerator = lazy(() => import('./other/RandomNumberGenerator'));
 const GPACalculator = lazy(() => import('./other/GPACalculator'));
 const OvulationCalculator = lazy(() => import('./health/OvulationCalculator'));
+const ImageResizer = lazy(() => import('./other/ImageResizer'));
 const DateCalculator = lazy(() => import('./other/DateCalculator'));
 const InflationCalculator = lazy(() => import('./financial/InflationCalculator'));
 const TipCalculator = lazy(() => import('./basic/TipCalculator'));
@@ -72,7 +77,7 @@ const IndiaSalaryCalculator = lazy(() => import('./financial/IndiaSalaryCalculat
 const IndiaGSTCalculator = lazy(() => import('./financial/IndiaGSTCalculator'));
 const IndiaEMICalculator = lazy(() => import('./financial/IndiaEMICalculator'));
 
-export type CalculatorCategory = 'math' | 'financial' | 'health' | 'other' | 'india';
+export type CalculatorCategory = 'math' | 'financial' | 'health' | 'other' | 'india' | 'education';
 
 const FDCalculator = lazy(() => import('./india/FDCalculator'));
 const RDCalculator = lazy(() => import('./india/RDCalculator'));
@@ -1075,7 +1080,7 @@ export const calculatorRegistry: CalculatorDef[] = [
         id: 'gpa',
         name: 'GPA Calculator — CGPA & SGPA on 4.0 and 10-Point Scale',
         description: 'Enter your course credits and grades to instantly calculate GPA, SGPA, or cumulative CGPA. Supports the US 4.0 scale and the Indian 10-point grading system.',
-        category: 'other',
+        category: 'education',
         icon: GraduationCap,
         component: GPACalculator,
         content: GPACalculatorContent,
@@ -1111,7 +1116,7 @@ export const calculatorRegistry: CalculatorDef[] = [
             },
             {
                 question: "How do I convert CGPA to percentage?",
-                answer: "For many Indian universities (like those following AICTE guidelines), the formula is: Percentage = CGPA × 9.5. For example, a CGPA of 8.5 = 80.75%. However, this formula varies by university, so check your institution's official conversion rule."
+                answer: "Use your own university's formula, because they differ. VTU uses (CGPA − 0.75) × 10, Anna University uses CGPA × 10, SPPU uses CGPA × 8.9, and the well-known × 9.5 rule comes from CBSE. A CGPA of 8.0 can be anything from 71.2% to 80%. Our CGPA to percentage calculator has the formula for nine boards and universities, with the official document for each."
             },
             {
                 question: "What is a good GPA on a 4.0 scale?",
@@ -1123,7 +1128,7 @@ export const calculatorRegistry: CalculatorDef[] = [
             },
             {
                 question: "Can I convert my 10-point CGPA to a 4.0 GPA?",
-                answer: "There is no universal conversion formula. A rough approximation is: 4.0 GPA = (10-point CGPA − 0.5) × 0.4. For example, a CGPA of 8.0 ≈ 3.0 on a 4.0 scale. However, different universities may have their own conversion tables."
+                answer: "There is no official formula. Dividing by 2.5 gives a rough idea (8.0 becomes 3.2), but do not put that on an application. Most foreign universities ask for your grades as printed, or for an evaluation from a service such as WES."
             },
             {
                 question: "Does every Indian university use the same grading system?",
@@ -1781,7 +1786,7 @@ export const calculatorRegistry: CalculatorDef[] = [
     {
         id: 'india-hra',
         name: 'HRA Calculator India - Calculate House Rent Allowance Exemption',
-        description: 'Calculate HRA exemption under Indian income tax rules using salary, rent paid, and metro or non-metro city details.',
+        description: 'Calculate HRA exemption under Indian income tax rules for tax year 2026-27, with the new list of eight cities that get 50%: Delhi, Mumbai, Kolkata, Chennai, Bengaluru, Hyderabad, Pune and Ahmedabad.',
         category: 'india',
         icon: DollarSign,
         component: HRACalculator,
@@ -1789,7 +1794,7 @@ export const calculatorRegistry: CalculatorDef[] = [
         longDescription: "Save tax on your rent. If you are a salaried employee receiving HRA, use this calculator to determine how much of it is tax-exempt based on your salary structure, rent paid, and city of residence.",
         features: [
             "HRA Exemption calculation",
-            "Metro vs Non-Metro logic",
+            "The 2026 list of 50% cities",
             "Taxable HRA determination",
             "Tax planning assistance"
         ],
@@ -1818,7 +1823,7 @@ export const calculatorRegistry: CalculatorDef[] = [
                 { name: "Input Salary", text: "Enter your Basic Salary and DA." },
                 { name: "Input HRA", text: "Enter the HRA amount received from employer." },
                 { name: "Input Rent", text: "Enter the actual rent paid." },
-                { name: "Select City", text: "Choose Metro or Non-Metro for the correct limit." }
+                { name: "Select City", text: "Choose 50% if you rent in one of the eight listed cities, 40% anywhere else." }
             ]
         },
     },
@@ -2089,7 +2094,7 @@ export const calculatorRegistry: CalculatorDef[] = [
     {
         id: 'india-gst',
         name: 'GST Calculator India — Add or Remove GST Instantly (2026 Slabs)',
-        description: 'Free GST calculator for India. Add or remove GST from any amount. Supports 0%, 5%, 12%, 18%, 28% slabs with CGST/SGST split and reverse calculation.',
+        description: 'Free GST calculator for India. Add or remove GST from any amount. Uses the current 5%, 18% and 40% rates with CGST/SGST split and reverse calculation.',
         category: 'india',
         icon: Percent,
         component: IndiaGSTCalculator,
@@ -2107,7 +2112,7 @@ export const calculatorRegistry: CalculatorDef[] = [
             'gst on services', 'gst on goods'
         ],
         features: [
-            "2026 Tax Slabs (0%, 5%, 12%, 18%, 28%)",
+            "Current rates: 0%, 5%, 18% and 40%",
             "Exempt Item Calculation (Zero Rated)",
             "Reverse GST Calculation",
             "CGST + SGST Split",
@@ -2123,7 +2128,7 @@ export const calculatorRegistry: CalculatorDef[] = [
             },
             {
                 question: "What are the current GST slabs in India?",
-                answer: "India has 5 main GST slabs: 0% (essential items like milk, bread, fresh vegetables), 5% (packaged food, economy travel), 12% (processed food, business class air travel), 18% (most services, electronics, restaurants), and 28% (luxury goods, cars, tobacco, aerated drinks). Some items also attract a GST Compensation Cess."
+                answer: "Since 22 September 2025 there are three main rates: 5% (daily essentials, packaged food, medicines), 18% (most services, electronics, phones, small cars) and 40% (large cars, aerated drinks, pan masala). Items such as milk, bread and fresh vegetables are at 0%, and gold is at 3%. The old 12% and 28% slabs no longer exist."
             },
             {
                 question: "What is the difference between CGST, SGST, and IGST?",
@@ -2164,8 +2169,8 @@ export const calculatorRegistry: CalculatorDef[] = [
                 content: "GST is calculated as a percentage of the transaction value. The formula is: GST Amount = (Original Cost × GST Rate) / 100. For 'Inclusive' prices, the formula is: GST Amount = Total Price - (Total Price / (1 + GST Rate/100))."
             },
             {
-                title: "GST Tax Slabs 2025",
-                content: "0% (Exempt items like milk, bread), 5% (Essentials, spices), 12% (Processed food, phones), 18% (Most services, electronics), 28% (Luxury cars, tobacco)."
+                title: "GST slabs now",
+                content: "0% (milk, bread, books), 5% (daily essentials and packaged food), 18% (most services, electronics, phones, small cars), 40% (large cars, aerated drinks, pan masala). Gold is 3%. The 12% and 28% slabs ended on 22 September 2025."
             }
         ],
 
@@ -2378,13 +2383,13 @@ export const calculatorRegistry: CalculatorDef[] = [
     },
     {
         id: 'india-salary',
-        name: 'In-Hand Salary Calculator India - Convert CTC to Take-Home Pay',
-        description: 'Convert CTC to in-hand salary and estimate monthly take-home pay after common payroll deductions in India.',
+        name: 'In-Hand Salary Calculator: CTC to Monthly Take-Home (2026-27)',
+        description: 'Turn your CTC into the amount that reaches your bank each month, after PF at the new ₹25,000 ceiling, professional tax and new-regime income tax.',
         category: 'india',
         icon: Briefcase,
         component: IndiaSalaryCalculator,
         content: IndiaSalaryCalculatorContent,
-        longDescription: "Confused by your offer letter? Use our CTC to In-Hand Salary Calculator to understand your real monthly take-home pay. We break down your Cost to Company (CTC) into Basic Pay, HRA, Special Allowance, PF (Provident Fund) deduction, Professional Tax (PT), and estimated TDS. Updated for the latest 2025 tax regimes.",
+        longDescription: "Confused by your offer letter? Use our CTC to In-Hand Salary Calculator to understand your real monthly take-home pay. We break down your Cost to Company (CTC) into Basic Pay, HRA, Special Allowance, PF (Provident Fund) deduction, Professional Tax (PT), and estimated TDS. Updated for tax year 2026-27 and the ₹25,000 EPF wage ceiling.",
         keywords: [
             'salary calculator india', 'ctc to inhand calculator', 'take home salary calculator',
             'salary breakdown', 'monthly salary calculator', 'pf calculator',
@@ -2394,19 +2399,19 @@ export const calculatorRegistry: CalculatorDef[] = [
         features: [
             "CTC to Monthly In-Hand conversion",
             "PF (Employee & Employer) Calculation",
-            "Professional Tax (State-wise consideration)",
-            "HRA & Special Allowance Breakdown",
-            "Tax Regime Impact Analysis"
+            "PF capped at the ₹25,000 wage ceiling, or on full basic",
+            "New-regime income tax for tax year 2026-27",
+            "HRA and special allowance breakdown"
         ],
         hideDefaultSections: true,
         faqs: [
             {
                 question: "What is CTC and how is it different from in-hand salary?",
-                answer: "CTC (Cost to Company) is the total expense an employer bears for you annually, including direct salary, employer PF contribution, gratuity, insurance, and other perks. In-hand salary (net pay) is what you actually receive in your bank account after all deductions like employee PF, professional tax, and TDS are subtracted. Typically, in-hand salary is 65% to 75% of your CTC."
+                answer: "CTC (cost to company) is everything your employer spends on you in a year, including its own PF contribution, gratuity, insurance and any variable pay. In-hand salary is what reaches your bank account after your PF, professional tax and income tax. On most packages up to 12 LPA, in-hand works out to roughly 85% to 94% of monthly CTC; the share falls as income tax rises."
             },
             {
                 question: "Why is my in-hand salary so much less than my CTC?",
-                answer: "CTC includes several non-cash and employer-only components: Employer PF (12% of basic), Gratuity (4.81% of basic), Group Medical Insurance, Performance Bonus (which may not be paid monthly), and sometimes ESOP value. After deducting Employee PF (12%), Professional Tax (₹200/month in most states), and TDS (income tax), the actual bank credit is significantly lower."
+                answer: "Part of your CTC never reaches your bank account. The employer's PF share, gratuity and group insurance are counted in CTC but are not paid out monthly, and variable pay arrives separately if at all. From what is left, your own PF (12% of basic, on wages up to at least ₹25,000), professional tax (usually ₹200 a month) and income tax are deducted."
             },
             {
                 question: "How is Basic Pay calculated from CTC?",
@@ -2414,7 +2419,7 @@ export const calculatorRegistry: CalculatorDef[] = [
             },
             {
                 question: "What is HRA and how much tax can I save with it?",
-                answer: "House Rent Allowance (HRA) is a salary component meant for rental expenses. Under the old tax regime, you can claim HRA exemption which is the minimum of: (a) Actual HRA received, (b) 50% of basic salary for metro cities (40% for non-metros), or (c) Rent paid minus 10% of basic salary. Under the new tax regime, HRA exemption is not available."
+                answer: "House Rent Allowance (HRA) is a salary component meant for rental expenses. Under the old tax regime, you can claim HRA exemption which is the minimum of: (a) Actual HRA received, (b) 50% of basic salary in eight cities (Delhi, Mumbai, Kolkata, Chennai, Bengaluru, Hyderabad, Pune, Ahmedabad; 40% for non-metros), or (c) Rent paid minus 10% of basic salary. Under the new tax regime, HRA exemption is not available."
             },
             {
                 question: "What is Professional Tax and how much is it?",
@@ -2422,19 +2427,19 @@ export const calculatorRegistry: CalculatorDef[] = [
             },
             {
                 question: "New Tax Regime vs Old Tax Regime — which is better?",
-                answer: "The New Tax Regime (default from FY 2023-24) offers lower tax rates but no deductions (80C, HRA, etc.). The Old Tax Regime has higher rates but allows deductions. If your total deductions (PF, HRA, 80C, 80D, home loan, NPS) exceed ₹3.75 to ₹4 Lakh, the Old Regime may save more tax. Use this calculator to compare both regimes for your specific CTC."
+                answer: "The new regime is the default and has lower rates, a ₹75,000 standard deduction and no tax on salaries up to ₹12.75 lakh. The old regime only wins if your deductions (80C, 80D, HRA, home loan interest, NPS) are large. This calculator uses the new regime. Use the income tax calculator to compare both with your own deductions."
             },
             {
                 question: "Is PF mandatory for all employees?",
-                answer: "EPF is mandatory for employees earning a basic salary up to ₹15,000/month in establishments with 20+ employees. Both employee and employer contribute 12% of basic salary. For employees earning above ₹15,000 basic, PF can be optional, but most companies default to mandatory PF contribution."
+                answer: "EPF covers establishments with 20 or more employees. The statutory wage ceiling went up from ₹15,000 to ₹25,000 a month on 17 September 2026, so 12% on wages up to ₹25,000 (at most ₹3,000 a month) is now the usual minimum. Many companies deduct 12% of the full basic instead. Check the PF line on your payslip."
             },
             {
                 question: "How is Gratuity calculated from CTC?",
-                answer: "Gratuity = (Last drawn basic salary × 15/26 × years of service). However, in CTC, companies provision gratuity at 4.81% of basic salary annually. You only receive gratuity after completing 5 years of continuous service. If you leave before 5 years, the gratuity component in your CTC is not paid out."
+                answer: "Gratuity is last drawn wages × 15/26 × years of service. Companies often set aside 4.81% of basic for it and count that in your CTC, though you only receive it when you leave after enough service: five years for permanent staff, one year for fixed-term employees under the labour codes in force since 21 November 2025."
             },
             {
                 question: "What is the in-hand salary for 10 LPA CTC in India?",
-                answer: "For a ₹10 LPA CTC, the typical monthly in-hand salary ranges from ₹62,000 to ₹72,000 depending on your tax regime, PF structure, and city. After deducting employer PF (~₹12,000/year), employee PF (~₹12,000/year), professional tax (~₹2,400/year), and estimated TDS, the annual take-home is approximately ₹7.5 to ₹8.6 Lakh."
+                answer: "About ₹77,100 a month if PF is capped at the ₹25,000 wage ceiling, or about ₹73,100 if PF is cut on your full basic. Income tax on a 10 LPA package is zero under the new regime in tax year 2026-27. This assumes basic is 50% of CTC and no variable pay."
             },
             {
                 question: "Can I reduce my tax by restructuring my salary?",
@@ -2454,108 +2459,63 @@ export const calculatorRegistry: CalculatorDef[] = [
         scenarios: [
             {
                 id: '3-lpa-in-hand',
-                name: '3 LPA In-Hand Salary in India - Monthly Take-Home Estimate',
-                description: 'Estimate monthly in-hand salary for a 3 LPA CTC package in India with PF and professional tax deductions.',
-                keywords: ['3 lpa in hand', '3 lpa in hand salary per month', '3 lakh package in hand salary', 'ctc 3 lakh in hand'],
-                initialState: { ctc: 300000, bonus: 0, professionalTax: 200, viewMode: 'monthly' }
-            },
-            {
-                id: '6-lpa-in-hand',
-                name: '6 LPA In-Hand Salary in India - Monthly Take-Home Estimate',
-                description: 'Calculate monthly take-home salary for a 6 LPA package in India with common payroll deductions.',
-                keywords: ['6 lpa in hand', '6 lakh salary in hand', '6 lac in hand salary', 'ctc 6 lakh in hand per month'],
-                initialState: { ctc: 600000, bonus: 0, professionalTax: 200, viewMode: 'monthly' }
-            },
-            {
-                id: '9-lpa-in-hand',
-                name: '9 LPA In-Hand Salary in India - Monthly Take-Home Estimate',
-                description: 'Check estimated in-hand monthly salary for a 9 LPA CTC in India with a clear salary breakdown.',
-                keywords: ['9 lpa in hand', '9 lakh in hand salary', '9 lac salary in hand', 'ctc 9 lakh in hand'],
-                initialState: { ctc: 900000, bonus: 0, professionalTax: 200, viewMode: 'monthly' }
-            },
-            {
-                id: '12-lpa-in-hand',
-                name: '12 LPA In-Hand Salary in India - Monthly Take-Home Estimate',
-                description: 'Find monthly in-hand salary for a 12 LPA CTC package in India including PF and other payroll deductions.',
-                keywords: ['12 lpa in hand', '12 lakh in hand salary', '12 lac in hand salary', '12 lacs in hand salary', 'ctc 12 lakh in hand'],
-                initialState: { ctc: 1200000, bonus: 0, professionalTax: 200, viewMode: 'monthly' }
-            },
-            {
-                id: '15-lpa-in-hand',
-                name: '15 LPA In-Hand Salary in India - Monthly Take-Home Estimate',
-                description: 'Estimate monthly take-home pay on a 15 LPA CTC in India with a component-wise salary breakdown.',
-                keywords: ['15 lpa in hand', '15 lakh in hand salary', '15 lac salary in hand', '15 lacs in hand', 'ctc 15 lakh in hand'],
-                initialState: { ctc: 1500000, bonus: 0, professionalTax: 200, viewMode: 'monthly' }
-            },
-            {
-                id: '18-lpa-in-hand',
-                name: '18 LPA In-Hand Salary in India - Monthly Take-Home Estimate',
-                description: 'Calculate in-hand salary per month for an 18 LPA package in India with common payroll deductions.',
-                keywords: ['18 lpa in hand', '18 lakh in hand salary', '18 lac in hand salary', 'ctc 18 lakh in hand'],
-                initialState: { ctc: 1800000, bonus: 0, professionalTax: 200, viewMode: 'monthly' }
+                ...salaryScenario(3),
             },
             {
                 id: '4-lpa-in-hand',
-                name: '4 LPA In-Hand Salary in India - Monthly Take-Home After Deductions',
-                description: 'Find out your monthly in-hand salary for a 4 LPA CTC package. See PF, professional tax, and take-home pay breakdown.',
-                keywords: ['4 lpa in hand', '4 lpa in hand salary', '4 lakh package in hand salary', 'ctc 4 lakh in hand', '4 lpa salary breakdown'],
-                initialState: { ctc: 400000, bonus: 0, professionalTax: 200, viewMode: 'monthly' }
+                ...salaryScenario(4),
             },
             {
                 id: '5-lpa-in-hand',
-                name: '5 LPA In-Hand Salary in India - Monthly Take-Home Pay Calculator',
-                description: 'Calculate monthly take-home salary for a 5 LPA CTC in India. Includes PF, PT, and TDS deduction breakdown.',
-                keywords: ['5 lpa in hand', '5 lpa in hand salary per month', '5 lakh salary in hand', 'ctc 5 lakh in hand', '5 lpa take home'],
-                initialState: { ctc: 500000, bonus: 0, professionalTax: 200, viewMode: 'monthly' }
+                ...salaryScenario(5),
+            },
+            {
+                id: '6-lpa-in-hand',
+                ...salaryScenario(6),
             },
             {
                 id: '7-lpa-in-hand',
-                name: '7 LPA In-Hand Salary in India - Monthly Take-Home Estimate',
-                description: 'Estimate in-hand salary per month for a 7 LPA CTC package in India with PF, professional tax, and TDS.',
-                keywords: ['7 lpa in hand', '7 lpa in hand salary', '7 lakh in hand per month', 'ctc 7 lakh in hand', '7 lpa salary breakdown'],
-                initialState: { ctc: 700000, bonus: 0, professionalTax: 200, viewMode: 'monthly' }
+                ...salaryScenario(7),
             },
             {
                 id: '8-lpa-in-hand',
-                name: '8 LPA In-Hand Salary in India - Monthly Take-Home Pay',
-                description: 'Calculate your monthly take-home pay for an 8 LPA CTC in India with full salary component breakdown.',
-                keywords: ['8 lpa in hand', '8 lpa in hand salary per month', '8 lakh in hand salary', 'ctc 8 lakh in hand', '8 lpa take home'],
-                initialState: { ctc: 800000, bonus: 0, professionalTax: 200, viewMode: 'monthly' }
+                ...salaryScenario(8),
+            },
+            {
+                id: '9-lpa-in-hand',
+                ...salaryScenario(9),
             },
             {
                 id: '10-lpa-in-hand',
-                name: '10 LPA In-Hand Salary in India - Monthly Take-Home After Tax',
-                description: 'Find your monthly in-hand salary for a 10 LPA CTC in India. See PF, professional tax, TDS, and net take-home pay.',
-                keywords: ['10 lpa in hand', '10 lpa in hand salary', '10 lakh salary in hand', 'ctc 10 lakh in hand', '10 lpa take home per month'],
-                initialState: { ctc: 1000000, bonus: 0, professionalTax: 200, viewMode: 'monthly' }
+                ...salaryScenario(10),
+            },
+            {
+                id: '12-lpa-in-hand',
+                ...salaryScenario(12),
+            },
+            {
+                id: '15-lpa-in-hand',
+                ...salaryScenario(15),
+            },
+            {
+                id: '18-lpa-in-hand',
+                ...salaryScenario(18),
             },
             {
                 id: '20-lpa-in-hand',
-                name: '20 LPA In-Hand Salary in India - Monthly Take-Home Pay',
-                description: 'Calculate your monthly take-home salary for a 20 LPA CTC package in India with PF, TDS, and tax deductions.',
-                keywords: ['20 lpa in hand', '20 lpa in hand salary', '20 lakh in hand salary', 'ctc 20 lakh in hand', '20 lpa take home'],
-                initialState: { ctc: 2000000, bonus: 0, professionalTax: 200, viewMode: 'monthly' }
+                ...salaryScenario(20),
             },
             {
                 id: '25-lpa-in-hand',
-                name: '25 LPA In-Hand Salary in India - Monthly Take-Home Estimate',
-                description: 'Estimate monthly in-hand salary for a 25 LPA CTC in India after all deductions including PF, PT, and income tax.',
-                keywords: ['25 lpa in hand', '25 lpa in hand salary', '25 lakh in hand salary', 'ctc 25 lakh in hand', '25 lpa salary breakdown'],
-                initialState: { ctc: 2500000, bonus: 0, professionalTax: 200, viewMode: 'monthly' }
+                ...salaryScenario(25),
             },
             {
                 id: '30-lpa-in-hand',
-                name: '30 LPA In-Hand Salary in India - Monthly Take-Home After Tax',
-                description: 'Calculate monthly take-home pay for a 30 LPA CTC package in India with detailed tax and deduction breakdown.',
-                keywords: ['30 lpa in hand', '30 lpa in hand salary', '30 lakh salary in hand', 'ctc 30 lakh in hand', '30 lpa take home'],
-                initialState: { ctc: 3000000, bonus: 0, professionalTax: 200, viewMode: 'monthly' }
+                ...salaryScenario(30),
             },
             {
                 id: '50-lpa-in-hand',
-                name: '50 LPA In-Hand Salary in India - Monthly Take-Home Pay',
-                description: 'Find your monthly in-hand salary for a 50 LPA CTC in India. Includes surcharge, HRA, PF, and full tax breakdown.',
-                keywords: ['50 lpa in hand', '50 lpa in hand salary', '50 lakh in hand salary', 'ctc 50 lakh in hand', '50 lpa take home per month'],
-                initialState: { ctc: 5000000, bonus: 0, professionalTax: 200, viewMode: 'monthly' }
+                ...salaryScenario(50),
             }
         ]
     },
@@ -2567,7 +2527,7 @@ export const calculatorRegistry: CalculatorDef[] = [
         icon: DollarSign,
         component: IndiaTaxCalculator,
         content: IndiaTaxCalculatorContent,
-        longDescription: "The most comprehensive Income Tax Calculator for Indian salaried and self-employed individuals. Updated with the latest Union Budget 2025 announcements. Compare your tax liability under the Old Tax Regime (with 80C, 80D deductions) vs the New Tax Regime (lower rates, fewer deductions). Find out which regime saves you more money instantly.",
+        longDescription: "The most comprehensive Income Tax Calculator for Indian salaried and self-employed individuals. Uses the slabs for tax year 2026-27, which are the same as the year before. Compare your tax liability under the Old Tax Regime (with 80C, 80D deductions) vs the New Tax Regime (lower rates, fewer deductions). Find out which regime saves you more money instantly.",
         keywords: [
             'income tax calculator', 'tax calculator india', 'old vs new tax regime',
             'income tax slabs 2025', 'calculate income tax', 'tax planning india',
@@ -2627,7 +2587,166 @@ export const calculatorRegistry: CalculatorDef[] = [
             }
         ]
     },
-
+    {
+        id: 'cgpa-to-percentage',
+        name: 'CGPA to Percentage Calculator for Indian Universities',
+        description: 'Pick your university and get the percentage with its own formula. VTU, Anna University, GTU, AKTU, JNTUH, SPPU, MAKAUT, Delhi University and CBSE, each linked to the official document.',
+        category: 'education',
+        icon: Percent,
+        component: formulaCalculator('cgpa-to-percentage'),
+        content: formulaContent('cgpa-to-percentage'),
+        keywords: ['cgpa to percentage', 'cgpa to percentage calculator', 'convert cgpa to percentage', 'percentage to cgpa', 'sgpa to percentage'],
+        hideDefaultSections: true,
+        popular: true,
+        scenarios: [
+            {
+                id: 'vtu',
+                ...universityScenario('vtu'),
+            },
+            {
+                id: 'anna-university',
+                ...universityScenario('anna-university'),
+            },
+            {
+                id: 'gtu',
+                ...universityScenario('gtu'),
+            },
+            {
+                id: 'aktu',
+                ...universityScenario('aktu'),
+            },
+            {
+                id: 'jntuh',
+                ...universityScenario('jntuh'),
+            },
+            {
+                id: 'sppu',
+                ...universityScenario('sppu'),
+            },
+            {
+                id: 'makaut',
+                ...universityScenario('makaut'),
+            },
+            {
+                id: 'cbse',
+                ...universityScenario('cbse'),
+            },
+            {
+                id: 'delhi-university',
+                ...universityScenario('delhi-university'),
+            },
+        ],
+    },
+    {
+        id: 'sgpa-to-cgpa',
+        name: 'SGPA to CGPA Calculator with Credits and Target',
+        description: 'Enter the SGPA of each semester to get your CGPA, and see the SGPA you need in the semesters left to reach your target.',
+        category: 'education',
+        icon: TrendingUp,
+        component: formulaCalculator('sgpa-to-cgpa'),
+        content: formulaContent('sgpa-to-cgpa'),
+        keywords: ['sgpa to cgpa', 'sgpa to cgpa calculator', 'cgpa calculator semester wise', 'how to calculate cgpa from sgpa'],
+        hideDefaultSections: true,
+    },
+    {
+        id: 'attendance',
+        name: 'Attendance Calculator: How Many Classes Can You Miss?',
+        description: 'Enter classes held and attended to see your percentage, how many you can still miss, or how many you must attend in a row to get back to 75%.',
+        category: 'education',
+        icon: Calendar,
+        component: formulaCalculator('attendance'),
+        content: formulaContent('attendance'),
+        keywords: ['attendance calculator', '75 attendance calculator', 'attendance percentage calculator', 'how many classes can i miss'],
+        hideDefaultSections: true,
+    },
+    {
+        id: 'marks-percentage',
+        name: 'Marks Percentage Calculator: Best of Five and All Subjects',
+        description: 'Add your subject marks to get your overall percentage, best of five and best of four side by side.',
+        category: 'education',
+        icon: Calculator,
+        component: formulaCalculator('marks-percentage'),
+        content: formulaContent('marks-percentage'),
+        keywords: ['marks percentage calculator', 'best of five percentage calculator', 'cbse percentage calculator', 'percentage of marks'],
+        hideDefaultSections: true,
+    },
+    {
+        id: '8th-pay-commission',
+        name: '8th Pay Commission Salary Calculator: Try Any Fitment Factor',
+        description: 'See what each fitment factor would mean for your pay level once 63% DA is merged. Nothing is announced yet, so every result is a what-if.',
+        category: 'india',
+        icon: Landmark,
+        component: formulaCalculator('8th-pay-commission'),
+        content: formulaContent('8th-pay-commission'),
+        keywords: ['8th pay commission salary calculator', '8th pay commission calculator', 'fitment factor calculator', '8th cpc pension calculator', '8th pay commission basic pay'],
+        hideDefaultSections: true,
+        popular: true,
+    },
+    {
+        id: 'lpa-to-monthly-salary',
+        name: 'LPA to Monthly Salary Calculator: CTC to In-Hand (2026-27)',
+        description: 'Convert any LPA package to monthly in-hand pay, or work back from the monthly amount you want to the package you need to ask for.',
+        category: 'india',
+        icon: ArrowLeftRight,
+        component: formulaCalculator('lpa-to-monthly-salary'),
+        content: formulaContent('lpa-to-monthly-salary'),
+        keywords: ['lpa to monthly salary', 'lpa to monthly', 'lpa in hand salary', 'monthly salary to lpa', 'lpa calculator'],
+        hideDefaultSections: true,
+        popular: true,
+    },
+    {
+        id: 'gold-jewellery-price',
+        name: 'Gold Jewellery Price Calculator with Making Charges and GST',
+        description: 'Work out the full bill for a gold ornament: gold value by purity, making charges and 3% GST, and how much of it you lose on resale.',
+        category: 'india',
+        icon: DollarSign,
+        component: formulaCalculator('gold-jewellery-price'),
+        content: formulaContent('gold-jewellery-price'),
+        keywords: ['gold price calculator', 'gold jewellery price calculator', 'gold making charges calculator', 'gst on gold calculator', '916 gold price calculator'],
+        hideDefaultSections: true,
+    },
+    {
+        id: 'image-resizer-kb',
+        name: 'Resize Photo or Signature to an Exact KB Size',
+        description: 'Set the KB limit your exam or job form asks for, and download a JPG that fits. Works in your browser, so your photo is never uploaded.',
+        category: 'other',
+        icon: ImageDown,
+        component: ImageResizer,
+        content: ImageResizerContent,
+        keywords: ['resize image in kb', 'photo resizer', 'signature resizer', 'image size reducer in kb', 'photo and signature resize'],
+        hideDefaultSections: true,
+        popular: true,
+        scenarios: [
+            {
+                id: '20kb',
+                name: 'Resize Image to 20 KB: Photo and Signature',
+                description: 'Get a photo or signature under 20 KB for an online form. It runs in your browser, so the picture is never uploaded.',
+                keywords: ['resize image to 20kb', 'signature resize 20kb', 'compress image to 20kb'],
+                initialState: { maxKb: 20 }
+            },
+            {
+                id: '50kb',
+                name: 'Resize Image to 50 KB for Online Forms',
+                description: 'Bring a photo under 50 KB at the best quality that fits, with the exact width and height if the form asks for them.',
+                keywords: ['resize image to 50kb', 'compress image to 50kb', 'photo resize 50kb'],
+                initialState: { maxKb: 50 }
+            },
+            {
+                id: '100kb',
+                name: 'Compress Image to 100 KB Without Blur',
+                description: 'Reduce a JPG or PNG to under 100 KB. The width and height shrink only when compression alone would blur it.',
+                keywords: ['compress image to 100kb', 'resize image to 100kb', 'reduce photo size to 100kb'],
+                initialState: { maxKb: 100 }
+            },
+            {
+                id: '200kb',
+                name: 'Compress Image to 200 KB for Upload',
+                description: 'Reduce a phone photo from several MB to under 200 KB for job portals, forms and email.',
+                keywords: ['compress image to 200kb', 'resize image to 200kb', 'photo size reducer 200kb'],
+                initialState: { maxKb: 200 }
+            },
+        ],
+    },
 ];
 
 export const categories: { id: CalculatorCategory; name: string; icon: any }[] = [
@@ -2635,5 +2754,6 @@ export const categories: { id: CalculatorCategory; name: string; icon: any }[] =
     { id: 'financial', name: 'Finance & Investment', icon: DollarSign },
     { id: 'health', name: 'Health & Fitness', icon: Activity },
     { id: 'india', name: 'India Specific', icon: Landmark },
+    { id: 'education', name: 'Students', icon: GraduationCap },
     { id: 'other', name: 'Other Tools', icon: MoreHorizontal },
 ];

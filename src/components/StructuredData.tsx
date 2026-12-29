@@ -133,7 +133,9 @@ export default function StructuredData({ type, data }: StructuredDataProps) {
     }
 
     return (
-        <Helmet>
+        // Not deferred: a deferred update waits for an animation frame, which the
+        // build's background tabs never get, so the saved HTML would lack it.
+        <Helmet defer={false}>
             <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
         </Helmet>
     );

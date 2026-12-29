@@ -14,7 +14,7 @@ export function ShareModal({ isOpen, onClose, calculatorName, calculatorId }: Sh
     if (!isOpen) return null;
 
     const shareUrl = calculatorId 
-        ? `${window.location.origin}/calculator/${calculatorId}`
+        ? `${window.location.origin}/calculator/${calculatorId}/`
         : window.location.origin;
     
     const shareText = `Check out this ${calculatorName || 'calculator'} on CalcSuite!`;

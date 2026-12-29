@@ -20,8 +20,20 @@ import { AgeRequirementsIndia2026 } from '../content/articles/AgeRequirementsInd
 import { NoticePeriodCalculationGuide } from '../content/articles/NoticePeriodCalculationGuide';
 import { HomeLoanEmiHacks2026 } from '../content/articles/HomeLoanEmiHacks2026';
 import { MaximizingTakeHomePay2026 } from '../content/articles/MaximizingTakeHomePay2026';
+import { EighthPayCommission } from '../content/articles/EighthPayCommission';
+import { LabourCodesInHand } from '../content/articles/LabourCodesInHand';
+import { WillAiTakeMyJob } from '../content/articles/WillAiTakeMyJob';
+import { FoTradersSebiData } from '../content/articles/FoTradersSebiData';
+import { TaxBeforeMarch2027 } from '../content/articles/TaxBeforeMarch2027';
 import { ArticleAds } from '../components/ArticleAds';
+import { AdBanner } from '../components/AdBanner';
+import { HousePromo } from '../components/HousePromo';
+import { AUTHOR } from '../constants/author';
+import { SITE_URL } from '../config/site';
 import NotFound from './NotFound';
+
+/** schema.org wants ISO dates; the post list stores "August 22, 2026". */
+const isoDate = (date: string) => new Date(`${date} 12:00 UTC`).toISOString().slice(0, 10);
 
 export function ArticleLayout() {
     const { articleId } = useParams();
@@ -73,6 +85,16 @@ export function ArticleLayout() {
                 return <HomeLoanEmiHacks2026 />;
             case 'maximizing-take-home-pay-2026':
                 return <MaximizingTakeHomePay2026 />;
+            case '8th-pay-commission-what-is-known':
+                return <EighthPayCommission />;
+            case 'labour-codes-pf-limit-in-hand-salary':
+                return <LabourCodesInHand />;
+            case 'will-ai-take-my-job':
+                return <WillAiTakeMyJob />;
+            case 'why-fo-traders-lose-money-sebi-data':
+                return <FoTradersSebiData />;
+            case 'tax-saving-before-31-march-2027':
+                return <TaxBeforeMarch2027 />;
             default:
                 return null;
         }
@@ -81,7 +103,7 @@ export function ArticleLayout() {
     return (
         <div className="max-w-4xl mx-auto pb-20">
             <SEO 
-                title={`${post.title} - CalcSuite Guide`}
+                title={`${post.title} | CalcSuite`}
                 description={post.excerpt}
                 canonicalPath={`/resources/${post.id}/`}
             />
@@ -91,8 +113,10 @@ export function ArticleLayout() {
                 data={{
                     headline: post.title,
                     description: post.excerpt,
-                    image: `https://calcsuite.in/blog/${post.id}.jpg`,
-                    datePublished: post.date,
+                    image: `${SITE_URL}/pwa-512x512.png`,
+                    author: AUTHOR.name,
+                    datePublished: isoDate(post.date),
+                    dateModified: isoDate(post.updated ?? post.date),
                     url: `https://calcsuite.in/resources/${post.id}/`
                 }}
             />
@@ -134,7 +158,7 @@ export function ArticleLayout() {
                     <div className="flex flex-wrap items-center gap-6 text-slate-500 dark:text-slate-400 text-sm border-b border-slate-100 dark:border-slate-800 pb-8">
                         <div className="flex items-center gap-2">
                             <Calendar className="w-4 h-4" />
-                            {post.date}
+                            {post.date}{post.updated && ` (updated ${post.updated})`}
                         </div>
                         <div className="flex items-center gap-2">
                             <Clock className="w-4 h-4" />
@@ -181,8 +205,11 @@ export function ArticleLayout() {
                 </div>
             </article>
 
-            {/* Sticky Slim CTA Banner */}
-            <div className="sticky bottom-6 z-40 mt-12 p-3 md:p-4 bg-slate-900/90 dark:bg-blue-600/90 backdrop-blur-xl rounded-2xl md:rounded-full text-white shadow-2xl border border-white/10 group overflow-hidden">
+            <HousePromo path={`/resources/${post.id}/`} slot={2} />
+            <AdBanner />
+
+            {/* Not sticky on purpose: a floating bar would cover ads and text while reading. */}
+            <div className="mt-12 p-3 md:p-4 bg-slate-900/90 dark:bg-blue-600/90 backdrop-blur-xl rounded-2xl md:rounded-full text-white shadow-2xl border border-white/10 group overflow-hidden">
                 <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-4 px-2">
                     <div className="flex items-center gap-4">
                         <div className="hidden sm:flex p-2 bg-white/10 rounded-xl">
@@ -190,7 +217,7 @@ export function ArticleLayout() {
                         </div>
                         <div className="text-center md:text-left">
                             <h3 className="text-sm md:text-base font-bold">Ready to calculate?</h3>
-                            <p className="text-blue-200 text-[10px] hidden lg:block">Try our 2026-ready financial tools now.</p>
+                            <p className="text-blue-200 text-[10px] hidden lg:block">Put your own numbers in.</p>
                         </div>
                     </div>
 

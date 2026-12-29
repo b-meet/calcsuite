@@ -75,11 +75,11 @@ const getPointsForGrade = (scale: GradeScale, grade: string) => {
 
 export default function GPACalculator() {
     const { isWidget } = useWidget();
-    const [scale, setScale] = useState<GradeScale>('letter4');
+    const [scale, setScale] = useState<GradeScale>('points10');
     const [courses, setCourses] = useState<Course[]>([
-        { id: 1, name: 'Course 1', grade: 'A', credits: '3' },
-        { id: 2, name: 'Course 2', grade: 'B', credits: '3' },
-        { id: 3, name: 'Course 3', grade: 'A-', credits: '4' }
+        { id: 1, name: 'Course 1', grade: '9', credits: '4' },
+        { id: 2, name: 'Course 2', grade: '8', credits: '3' },
+        { id: 3, name: 'Course 3', grade: '7', credits: '3' }
     ]);
 
     const { history, addHistory, clearHistory, removeHistoryItem } = useCalculatorHistory('gpa');

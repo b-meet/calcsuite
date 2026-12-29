@@ -1,3 +1,4 @@
+import { ArticleAds } from '../../components/ArticleAds';
 import { Link } from 'react-router-dom';
 import { Zap, Lightbulb, FileCheck } from 'lucide-react';
 
@@ -71,6 +72,8 @@ export const IndiaTaxSavingGuide2026 = () => {
                 </div>
             </div>
 
+            <ArticleAds slot={1} />
+
             <h2 id="equity-harvesting">Advanced Strategy: Equity Tax Harvesting</h2>
             <p>
                 Smart investors don't just wait for their portfolios to grow; they manage their tax liabilities dynamically. With the 2026 update to Long-Term Capital Gains (LTCG) rules, "Tax Harvesting" is essential.
@@ -115,11 +118,11 @@ export const IndiaTaxSavingGuide2026 = () => {
                 </h3>
                 <div className="space-y-4">
                     {[
-                        { text: "Regime Check: Run your numbers on the Income Tax Calculator", link: "/calculator/india-tax" },
-                        { text: "NPS Boost: Deposit ₹50,000 in NPS Tier-1 for exclusive Sec 80CCD deduction", link: "/calculator/india-tax" },
-                        { text: "Advance Tax: Ensure 100% is paid by March 15 to avoid penalties", link: "/calculator/india-tax" },
+                        { text: "Regime Check: Run your numbers on the Income Tax Calculator", link: "/calculator/india-tax/" },
+                        { text: "NPS Boost: Deposit ₹50,000 in NPS Tier-1 for exclusive Sec 80CCD deduction", link: "/calculator/india-tax/" },
+                        { text: "Advance Tax: Ensure 100% is paid by March 15 to avoid penalties", link: "/calculator/india-tax/" },
                         { text: "LTCG Reset: Sell and re-buy equity to lock in ₹1.25L tax-free gains", link: "" },
-                        { text: "GST Check: Verify Input Tax Credit (ITC) on the GST Calculator", link: "/calculator/india-gst" }
+                        { text: "GST Check: Verify Input Tax Credit (ITC) on the GST Calculator", link: "/calculator/india-gst/" }
                     ].map((item, i) => (
                         <label key={i} className="flex items-center gap-4 p-4 bg-slate-800/50 hover:bg-slate-800 rounded-xl cursor-pointer transition-colors border border-slate-700/50 group">
                             <input type="checkbox" className="w-5 h-5 rounded border-slate-700 bg-slate-900 text-blue-500 focus:ring-blue-500 focus:ring-offset-slate-900 shadow-sm" />

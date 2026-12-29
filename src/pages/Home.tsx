@@ -81,11 +81,11 @@ export function Home() {
         });
 
     const pageTitle = categoryId
-        ? `${categoryId.charAt(0).toUpperCase() + categoryId.slice(1)} Calculators`
+        ? categoryContent[categoryId]?.title ?? `${categoryId.charAt(0).toUpperCase() + categoryId.slice(1)} Calculators`
         : 'Free Online Calculators';
 
     const pageDescription = categoryId
-        ? `Browse our collection of free ${categoryId} calculators. Accurate, fast, and easy to use.`
+        ? categoryContent[categoryId]?.description ?? `Every ${categoryId} calculator on CalcSuite.`
         : 'CalcSuite offers a comprehensive collection of free online calculators for finance, health, math, and more.';
 
     const currentCategoryContent = categoryId ? categoryContent[categoryId] : null;
@@ -126,7 +126,7 @@ export function Home() {
                     type="BreadcrumbList"
                     data={[
                         { name: 'Home', item: 'https://calcsuite.in/' },
-                        { name: categoryId.charAt(0).toUpperCase() + categoryId.slice(1), item: `https://calcsuite.in/category/${categoryId}/` }
+                        { name: categoryContent[categoryId]?.title ?? categoryId, item: `https://calcsuite.in/category/${categoryId}/` }
                     ]}
                 />
             )}

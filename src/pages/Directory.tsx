@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { calculatorRegistry } from '../calculators/registry';
 import { alternativesData } from '../content/alternatives/data';
 import SEO from '../components/SEO';
+import { AdBanner } from '../components/AdBanner';
 import { FolderTree, Calculator, ArrowRightCircle, BookOpen } from 'lucide-react';
 
 export function Directory() {
@@ -16,6 +17,7 @@ export function Directory() {
         'Taxation & Compliance (India)': calculatorRegistry.filter(c => c.category === 'india'),
         'Health & Fitness': calculatorRegistry.filter(c => c.category === 'health'),
         'Mathematics': calculatorRegistry.filter(c => c.category === 'math'),
+        'Students': calculatorRegistry.filter(c => c.category === 'education'),
         'General Tools': calculatorRegistry.filter(c => c.category === 'other'),
     };
 
@@ -71,7 +73,9 @@ export function Directory() {
                     ))}
                 </div>
 
-                {/* The Brand Heist / Alternatives Section */}
+                <AdBanner />
+
+                {/* Comparison pages */}
                 <div className="bg-blue-50/50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900 rounded-3xl p-8 shadow-sm">
                     <h2 className="text-2xl font-bold flex items-center gap-3 text-slate-900 dark:text-white mb-6 border-b border-blue-200 dark:border-blue-800/50 pb-4">
                         <BookOpen className="w-6 h-6 text-blue-600 dark:text-blue-400" />

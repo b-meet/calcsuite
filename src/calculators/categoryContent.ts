@@ -75,6 +75,31 @@ export const categoryContent: Record<string, { title: string; description: strin
             }
         ]
     },
+    education: {
+        title: "Student Calculators",
+        description: "CGPA, percentage, attendance and marks calculators for Indian colleges and boards.",
+        longDescription: "Convert CGPA to percentage with your own university's formula, turn SGPAs into a CGPA, check how many classes you can still miss, and work out a best-of-five percentage. Where a university publishes its rule, the page links to that document so you can check it yourself.",
+        features: [
+            "CGPA to percentage for nine universities and boards",
+            "SGPA to CGPA with credits and a target",
+            "75% attendance planner",
+            "Best of five and overall percentage"
+        ],
+        faqs: [
+            {
+                question: "Which formula converts CGPA to percentage?",
+                answer: "It depends on your university. VTU uses (CGPA − 0.75) × 10, Anna University uses CGPA × 10, SPPU uses CGPA × 8.9 and CBSE uses CGPA × 9.5. Pick yours in the converter."
+            },
+            {
+                question: "What is the difference between SGPA and CGPA?",
+                answer: "SGPA covers one semester. CGPA covers every semester so far, weighted by credits."
+            },
+            {
+                question: "How many classes can I miss and keep 75%?",
+                answer: "One in every four. The attendance calculator tells you the exact number for the classes held so far."
+            }
+        ]
+    },
     other: {
         title: "Utility Tools",
         description: "Essential everyday tools for conversions, dates, and random generation.",
@@ -83,7 +108,7 @@ export const categoryContent: Record<string, { title: string; description: strin
             "Unit Conversions",
             "Age & Date Calculations",
             "Secure Password Generation",
-            "GPA & Grade Calculation"
+            "Photo Resizing to a KB Limit"
         ],
         faqs: [
             {
@@ -113,7 +138,7 @@ export const categoryContent: Record<string, { title: string; description: strin
         faqs: [
             {
                 question: "How is GST calculated in India?",
-                answer: "GST is calculated as a percentage of the product price. Our tool handles standard rates of 5%, 12%, 18%, and 28%."
+                answer: "GST is calculated as a percentage of the product price. The main rates are 5%, 18% and 40%. The 12% and 28% rates ended on 22 September 2025."
             },
             {
                 question: "What is the PPF interest rate?",

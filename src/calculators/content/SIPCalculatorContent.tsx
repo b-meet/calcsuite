@@ -253,7 +253,7 @@ const SIPCalculatorContent = () => {
 
                 {/* 2026 Tax Guide */}
                 <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 border border-slate-100 dark:border-slate-700">
-                    <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-6">SIP Taxation Rules (FY 2025-26)</h2>
+                    <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-6">SIP Taxation Rules (2026-27)</h2>
                     <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 mt-6">
                         <table className="w-full text-sm text-left">
                             <thead className="bg-slate-50 dark:bg-slate-900">
