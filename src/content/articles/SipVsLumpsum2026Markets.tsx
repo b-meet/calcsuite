@@ -1,3 +1,4 @@
+import { ArticleAds } from '../../components/ArticleAds';
 import { TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -48,6 +49,8 @@ export const SipVsLumpsum2026Markets = () => {
                     Open SIP Calculator
                 </Link>
             </div>
+
+            <ArticleAds />
 
             <h2 id="lumpsum-timing">The "Lumpsum Timing" Myth</h2>
             <p>

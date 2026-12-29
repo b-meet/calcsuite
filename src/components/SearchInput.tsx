@@ -129,7 +129,7 @@ export function SearchInput({ placeholder = "Search...", className, autoFocus = 
 
     const handleSelect = (id: string) => {
         addRecentSearch(id);
-        navigate(`/calculator/${id}`);
+        navigate(`/calculator/${id}/`);
         setQuery('');
         setIsOpen(false);
         if (onSelect) onSelect();

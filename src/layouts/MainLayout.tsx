@@ -6,10 +6,9 @@ import Breadcrumbs from '../components/Breadcrumbs';
 import { KofiWidget } from '../components/KofiWidget';
 import { AsideAds } from '../components/AsideAds';
 
-import { ArenaHook } from '../components/ArenaHook';
+import { HousePromo } from '../components/HousePromo';
 import { PWAPrompt } from '../components/PWAPrompt';
 import { PWAUpdatePrompt } from '../components/PWAUpdatePrompt';
-import { JSMFloatingBanner } from '../components/JSMFloatingBanner';
 import { useState, useEffect } from 'react';
 import { cn } from '../utils/cn';
 
@@ -24,8 +23,10 @@ export function MainLayout() {
         localStorage.setItem('sidebar-collapsed', JSON.stringify(isCollapsed));
     }, [isCollapsed]);
 
-    const excludedPaths = ['/terms', '/privacy', '/about', '/contact', '/kenken', '/brain-training', '/widget-generator'];
+    const excludedPaths = ['/terms', '/privacy', '/about', '/contact', '/widget-generator'];
     const showAds = !excludedPaths.some(path => location.pathname.startsWith(path));
+
+    const isToolPage = /^\/(calculator|salary|tools|brain-training\/kenken)(\/|$)/.test(location.pathname);
 
     return (
         <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col">
@@ -41,7 +42,10 @@ export function MainLayout() {
                     <main className="flex-1 min-w-0 px-2 py-4 sm:px-3 lg:px-4 lg:pb-6 lg:pt-4 w-full">
                         <Breadcrumbs />
                         <div>
-                            <ArenaHook />
+                            {/* Tool pages go straight to the tool, and desktop has the sidebar. */}
+                            {showAds && !isToolPage && (
+                                <HousePromo path={location.pathname} variant="compact" className="mb-4 lg:hidden" />
+                            )}
                             <Outlet />
                         </div>
                     </main>
@@ -57,7 +61,6 @@ export function MainLayout() {
             </div>
             <PWAPrompt />
             <PWAUpdatePrompt />
-            <JSMFloatingBanner isCollapsed={isCollapsed} hasAside={showAds} />
         </div>
     );
 }

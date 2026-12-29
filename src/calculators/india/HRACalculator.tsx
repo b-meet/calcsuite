@@ -61,7 +61,7 @@ export default function HRACalculator() {
         addHistory(
             { basicSalary: Number(basicSalary) || 0, hraReceived: Number(hraReceived) || 0, rentPaid: Number(rentPaid) || 0, isMetro },
             `Exempt: ₹${result.exemptHRA.toLocaleString('en-IN')}`,
-            `${isMetro ? 'Metro' : 'Non-Metro'}, Basic: ₹${((Number(basicSalary) || 0) / 100000).toFixed(1)}L`
+            `${isMetro ? '50% city' : '40% city'}, Basic: ₹${((Number(basicSalary) || 0) / 100000).toFixed(1)}L`
         );
     };
 
@@ -159,8 +159,8 @@ export default function HRACalculator() {
                                             : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
                                             }`}
                                     >
-                                        Metro (50%)
-                                        <span className="block text-xs font-normal mt-0.5 text-slate-500 dark:text-slate-400">Delhi, Mumbai, Kolkata, Chennai</span>
+                                        50% city
+                                        <span className="block text-xs font-normal mt-0.5 text-slate-500 dark:text-slate-400">Delhi, Mumbai, Kolkata, Chennai, Bengaluru, Hyderabad, Pune, Ahmedabad</span>
                                     </button>
                                     <button
                                         onClick={() => setIsMetro(false)}
@@ -169,8 +169,8 @@ export default function HRACalculator() {
                                             : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
                                             }`}
                                     >
-                                        Non-Metro (40%)
-                                        <span className="block text-xs font-normal mt-0.5 text-slate-500 dark:text-slate-400">Other Cities</span>
+                                        40% city
+                                        <span className="block text-xs font-normal mt-0.5 text-slate-500 dark:text-slate-400">Everywhere else</span>
                                     </button>
                                 </div>
                             </div>

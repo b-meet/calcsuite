@@ -12,7 +12,9 @@ import {
     Ruler,
     GraduationCap,
     Sunset,
-    Brain
+    Brain,
+    ImageDown,
+    LineChart
 } from 'lucide-react';
 import { cn } from '../utils/cn';
 
@@ -22,7 +24,28 @@ const hubLinks = [
         path: "https://jobsecuritymeter.com",
         icon: Briefcase,
         isExternal: true,
-        badge: "NEW"
+        badge: "OURS"
+    },
+    {
+        title: "Tradar trading journal",
+        path: "https://tradar.in",
+        icon: LineChart,
+        isExternal: true,
+        badge: "OURS"
+    },
+    {
+        title: "CGPA to Percentage",
+        path: "/calculator/cgpa-to-percentage/",
+        icon: GraduationCap,
+        color: "text-violet-500",
+        bg: "bg-violet-50 dark:bg-violet-900/20"
+    },
+    {
+        title: "Resize Photo in KB",
+        path: "/calculator/image-resizer-kb/",
+        icon: ImageDown,
+        color: "text-sky-500",
+        bg: "bg-sky-50 dark:bg-sky-900/20"
     },
     {
         title: "Brain Arena",

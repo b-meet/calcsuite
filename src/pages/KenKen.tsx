@@ -5,6 +5,7 @@ import confetti from 'canvas-confetti';
 import { cn } from '../utils/cn';
 import { generateDailyPuzzle, type KenKenPuzzle } from '../utils/kenkenGenerator';
 import SEO from '../components/SEO';
+import { KenKenGuide } from '../components/KenKenGuide';
 import { KenKenHelp } from '../components/KenKenHelp';
 import { KenKenShareModal } from '../components/KenKenShareModal';
 
@@ -493,6 +494,8 @@ export function KenKen() {
                 <div className="text-center text-slate-400 dark:text-slate-500 text-[10px] font-bold uppercase tracking-widest pb-4">
                     <p>New puzzle at 12:00 AM IST • Use keyboard 1‑{size} or tap numbers</p>
                 </div>
+
+                <KenKenGuide />
             </div>
 
             {showHelp && <KenKenHelp onClose={() => setShowHelp(false)} />}

@@ -1,3 +1,4 @@
+import { ArticleAds } from '../../components/ArticleAds';
 import { AlertCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -36,7 +37,7 @@ export const GstComplianceSmallBusiness = () => {
                 <div className="p-6 bg-blue-50 dark:bg-blue-900/20 rounded-2xl border border-blue-100 dark:border-blue-800">
                     <h4 className="font-bold text-blue-900 dark:text-blue-200 mb-3">Regular Scheme</h4>
                     <ul className="text-xs space-y-2 text-slate-600 dark:text-slate-400 p-0 list-none">
-                        <li>• Standard Rates (5%, 12%, 18%)</li>
+                        <li>• Standard rates (5%, 18%, 40%)</li>
                         <li>• Full Input Tax Credit (ITC)</li>
                         <li>• Monthly intensive compliance</li>
                         <li>• Best for: B2B and high-cost service providers</li>
@@ -64,6 +65,8 @@ export const GstComplianceSmallBusiness = () => {
                     Open GST Calculator
                 </Link>
             </div>
+
+            <ArticleAds />
 
             <h2 id="ecommerce-relaxation">E-commerce Relaxation for Local Sellers</h2>
             <p>

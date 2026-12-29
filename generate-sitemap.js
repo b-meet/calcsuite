@@ -1,12 +1,15 @@
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
+import os from 'os';
+import { build } from 'esbuild';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const REGISTRY_PATH = path.resolve(__dirname, 'src/calculators/registry.tsx');
-const REFS_PATH = path.resolve(__dirname, 'src/constants/calculatorReferences.ts');
+const TOOL_LINKS_PATH = path.resolve(__dirname, 'src/tools/links.ts');
+const CONTENT_DATES_PATH = path.resolve(__dirname, 'src/config/contentDates.ts');
 const BLOG_POSTS_PATH = path.resolve(__dirname, 'src/constants/blogPosts.ts');
 const ALTERNATIVES_PATH = path.resolve(__dirname, 'src/content/alternatives/data.tsx');
 
@@ -21,7 +24,8 @@ const DIST_ROBOTS_PATH = path.resolve(__dirname, 'dist/robots.txt');
 const DIST_REDIRECTS_PATH = path.resolve(__dirname, 'dist/_redirects');
 
 const DOMAIN = 'https://calcsuite.in';
-const LASTMOD = new Date().toISOString().slice(0, 10);
+// Today's date on every build would teach Google to ignore <lastmod>.
+const LASTMOD = readFile(CONTENT_DATES_PATH).match(/CONTENT_UPDATED = '(\d{4}-\d{2}-\d{2})'/)[1];
 
 const STATIC_ROUTES = [
     { path: '/', priority: 1.0, changefreq: 'daily' },
@@ -123,36 +127,13 @@ function extractRegistryData() {
     };
 }
 
-function extractToolRoutes() {
-    const content = readFile(REFS_PATH);
-    const lines = content.split(/\r?\n/);
-    const toolRoutes = [];
-    let currentCategory = null;
-
-    for (const rawLine of lines) {
-        const line = rawLine.trim();
-        const categoryMatch = line.match(/^([A-Z_]+):\s*\{$/);
-        if (categoryMatch) {
-            currentCategory = categoryMatch[1].toLowerCase();
-            continue;
-        }
-
-        if (currentCategory && (line === '},' || line === '}')) {
-            currentCategory = null;
-            continue;
-        }
-
-        if (!currentCategory) {
-            continue;
-        }
-
-        const toolMatch = line.match(/^([A-Z_]+):\s*"https?:\/\//);
-        if (toolMatch) {
-            toolRoutes.push(`/tools/${currentCategory}/${toolMatch[1].toLowerCase()}`);
-        }
-    }
-
-    return toolRoutes;
+/** links.ts has no imports, so bundling it alone gives a module Node can load. */
+async function loadToolLinks() {
+    const outfile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'calcsuite-')), 'links.mjs');
+    await build({ entryPoints: [TOOL_LINKS_PATH], outfile, bundle: true, format: 'esm', platform: 'node', logLevel: 'error' });
+    const module = await import(pathToFileURL(outfile).href);
+    fs.rmSync(path.dirname(outfile), { recursive: true, force: true });
+    return module;
 }
 
 function extractIds(filePath) {
@@ -169,28 +150,34 @@ function buildSitemapXml(urls) {
         .join('\n')}\n</urlset>\n`;
 }
 
-function buildRedirects(paths) {
-    const routeRules = [...paths]
-        .filter((routePath) => routePath !== '/' && routePath !== '')
-        .sort((a, b) => b.length - a.length || a.localeCompare(b))
-        .flatMap((routePath) => {
-            // Serve both non-slash and slash versions directly via SPA rewrite
-            // No 301 redirects — avoids "Page with redirect" in Google Search Console
-            return [
-                `${routePath} /index.html 200!`,
-                `${routePath}/ /index.html 200!`
-            ];
-        });
+/**
+ * Cloudflare Pages reads this file. It accepts `source destination code`, with
+ * 301/302 for redirects, and skips lines it can't parse. It has no "301!" form
+ * (that is Netlify's), which is why the old rules here never ran.
+ *
+ * Pages are prerendered to real files, so no 200 rewrites: Cloudflare applies a
+ * rule even when a file exists, and would serve the homepage for every URL.
+ * Unknown paths get dist/404.html with a real 404 status by default.
+ */
+function buildRedirects(toolRedirects, categories) {
+    const moved = {
+        '/alternatives': '/resources/',
+        '/tools': '/directory/',
+        '/salary': '/calculator/india-salary/',
+        '/category/basic': '/category/math/',
+        '/calculator/basic': '/calculator/basic-math/',
+        '/calculator/converter': '/calculator/unit-converter/',
+        '/calculator/date-diff': '/calculator/date-calculator/',
+        '/calculator/emi': '/calculator/india-emi/',
+        ...Object.fromEntries(categories.map((id) => [`/calculator/${id}`, `/category/${id}/`])),
+        ...Object.fromEntries(Object.entries(toolRedirects).map(([from, to]) => [`/tools/${from}`, `/calculator/${to}/`])),
+    };
 
     return [
-        '/calculator/india-salary/:scenario /salary/:scenario 301!',
-        '/alternatives /resources 301!',
-        '/alternatives/ /resources 301!',
-        ...routeRules,
-        '/ /index.html 200!',
-        '/404 /404.html 404',
-        '/404/ /404.html 404',
-        '/* /404.html 404',
+        ...Object.entries(moved).flatMap(([from, to]) => [`${from} ${to} 301`, `${from}/ ${to} 301`]),
+        // Rules with placeholders have to come after the fixed ones.
+        '/calculator/india-salary/:scenario /salary/:scenario/ 301',
+        '/calculator/india-salary/:scenario/ /salary/:scenario/ 301',
         '',
     ].join('\n');
 }
@@ -209,7 +196,7 @@ function syncToDistIfPresent(targetPath, content) {
     writeFileSync(targetPath, content);
 }
 
-function generateSitemap() {
+async function generateSitemap() {
     console.log('Starting sitemap and route manifest generation...');
 
     const routeMap = new Map();
@@ -246,7 +233,9 @@ function generateSitemap() {
         });
     }
 
-    for (const toolRoute of extractToolRoutes()) {
+    const { TOOL_CATEGORIES, TOOL_REDIRECTS, toolPath } = await loadToolLinks();
+    const toolRoutes = Object.entries(TOOL_CATEGORIES).flatMap(([category, { tools }]) => Object.keys(tools).map((slug) => toolPath(category, slug)));
+    for (const toolRoute of toolRoutes) {
         addUrl(routeMap, {
             path: toolRoute,
             priority: 0.8,
@@ -271,12 +260,11 @@ function generateSitemap() {
     }
 
     const urls = Array.from(routeMap.values()).sort((a, b) => a.path.localeCompare(b.path));
-    const routePaths = urls.map((url) => url.path);
 
     const sitemapContent = buildSitemapXml(urls);
     const urlsContent = `${urls.map((url) => url.loc).join('\n')}\n`;
     const robotsContent = `User-agent: *\nAllow: /\nSitemap: ${DOMAIN}/sitemap.xml\n`;
-    const redirectsContent = buildRedirects(routePaths);
+    const redirectsContent = buildRedirects(TOOL_REDIRECTS, categories);
 
     writeFileSync(PUBLIC_SITEMAP_PATH, sitemapContent);
     writeFileSync(PUBLIC_URLS_TXT_PATH, urlsContent);
@@ -293,4 +281,4 @@ function generateSitemap() {
     console.log(`Redirects: ${PUBLIC_REDIRECTS_PATH}`);
 }
 
-generateSitemap();
+await generateSitemap();

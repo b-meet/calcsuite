@@ -1,3 +1,4 @@
+import { NEW_REGIME_SLABS, TAX_YEAR } from '../../utils/indiaTax';
 import { DollarSign, Scale, CheckCircle, FileText, TrendingUp, Users } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 
@@ -35,11 +36,11 @@ const IndiaTaxCalculatorContent = () => {
 
             {/* Intro Section */}
             <section className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm border border-slate-100 dark:border-slate-700">
-                <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-6 m-0">India Income Tax Calculator for FY 2025–26</h2>
+                <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-6 m-0">India Income Tax Calculator for Tax Year {TAX_YEAR}</h2>
                 <div className="flex flex-col md:flex-row gap-8 items-start">
                     <div className="flex-1 space-y-4">
                         <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-                            The India Income Tax Calculator helps you accurately calculate your income tax liability for Financial Year 2025–26 (Assessment Year 2026–27). Instantly compare the New Tax Regime vs Old Tax Regime, understand tax slabs, deductions, cess, and determine how much tax you actually need to pay.
+                            The India Income Tax Calculator helps you accurately calculate your income tax liability for tax year {TAX_YEAR} (income from 1 April 2026 to 31 March 2027). Instantly compare the New Tax Regime vs Old Tax Regime, understand tax slabs, deductions, cess, and determine how much tax you actually need to pay.
                         </p>
                         <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
                             This calculator is designed for resident individuals, NRIs, salaried employees, and business income earners under the latest income tax rules.
@@ -61,7 +62,7 @@ const IndiaTaxCalculatorContent = () => {
                         </h3>
                         <ul className="space-y-3">
                             <li className="flex items-center gap-2 text-slate-600 dark:text-slate-400 text-sm">
-                                <TrendingUp className="w-4 h-4 text-green-500" /> FY 2025–26 Tax Slabs
+                                <TrendingUp className="w-4 h-4 text-green-500" /> {TAX_YEAR} tax slabs
                             </li>
                             <li className="flex items-center gap-2 text-slate-600 dark:text-slate-400 text-sm">
                                 <Scale className="w-4 h-4 text-blue-500" /> New vs Old Regime Comparison
@@ -79,7 +80,7 @@ const IndiaTaxCalculatorContent = () => {
 
             {/* Tax Slabs */}
             <section className="bg-slate-50 dark:bg-slate-900 rounded-2xl p-8 border border-slate-100 dark:border-slate-800">
-                <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-6 m-0">Income Tax Slabs (FY 2025-26)</h2>
+                <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-6 m-0">Income Tax Slabs ({TAX_YEAR})</h2>
 
                 <div className="grid md:grid-cols-2 gap-8">
                     <div>
@@ -87,7 +88,7 @@ const IndiaTaxCalculatorContent = () => {
                             New Tax Regime (Default)
                         </h3>
                         <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
-                            Lower rates, fewer deductions. <strong>No tax up to ₹7 Lakhs/₹12 Lakhs (with rebate).</strong>
+                            Lower rates, fewer deductions. <strong>No tax on taxable income up to ₹12 lakh, or a salary up to ₹12.75 lakh.</strong>
                         </p>
                         <div className="overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700">
                             <table className="w-full text-sm text-left">
@@ -98,12 +99,16 @@ const IndiaTaxCalculatorContent = () => {
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-200 dark:divide-slate-700 bg-white dark:bg-slate-800">
-                                    <tr><td className="p-3">Up to ₹3,00,000</td><td className="p-3">Nil</td></tr>
-                                    <tr><td className="p-3">₹3L – ₹6L</td><td className="p-3">5%</td></tr>
-                                    <tr><td className="p-3">₹6L – ₹9L</td><td className="p-3">10%</td></tr>
-                                    <tr><td className="p-3">₹9L – ₹12L</td><td className="p-3">15%</td></tr>
-                                    <tr><td className="p-3">₹12L – ₹15L</td><td className="p-3">20%</td></tr>
-                                    <tr><td className="p-3">Above ₹15L</td><td className="p-3">30%</td></tr>
+                                    {NEW_REGIME_SLABS.map(([upTo, rate], index) => {
+                                        const from = index === 0 ? 0 : NEW_REGIME_SLABS[index - 1][0];
+                                        const lakh = (value: number) => `₹${value / 100000}L`;
+                                        return (
+                                            <tr key={from}>
+                                                <td className="p-3">{index === 0 ? `Up to ${lakh(upTo)}` : Number.isFinite(upTo) ? `${lakh(from)} – ${lakh(upTo)}` : `Above ${lakh(from)}`}</td>
+                                                <td className="p-3">{rate === 0 ? 'Nil' : `${Math.round(rate * 100)}%`}</td>
+                                            </tr>
+                                        );
+                                    })}
                                 </tbody>
                             </table>
                         </div>

@@ -1,3 +1,4 @@
+import { ArticleAds } from '../../components/ArticleAds';
 import { Link } from 'react-router-dom';
 import { Zap, Lightbulb, FileCheck } from 'lucide-react';
 
@@ -70,6 +71,8 @@ export const IndiaTaxSavingGuide2026 = () => {
                     </p>
                 </div>
             </div>
+
+            <ArticleAds />
 
             <h2 id="equity-harvesting">Advanced Strategy: Equity Tax Harvesting</h2>
             <p>

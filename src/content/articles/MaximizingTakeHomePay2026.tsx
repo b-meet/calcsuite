@@ -1,3 +1,4 @@
+import { ArticleAds } from '../../components/ArticleAds';
 import { Link } from 'react-router-dom';
 
 export function MaximizingTakeHomePay2026() {
@@ -23,7 +24,7 @@ export function MaximizingTakeHomePay2026() {
                 </p>
                 <ul>
                     <li>The actual HRA received from your employer.</li>
-                    <li>50% of your Basic Salary (if living in a Metro city) or 40% (if in a Non-Metro).</li>
+                    <li>50% of your basic salary in Delhi, Mumbai, Kolkata, Chennai, Bengaluru, Hyderabad, Pune or Ahmedabad, or 40% elsewhere.</li>
                     <li>Actual rent paid minus 10% of your Basic Salary.</li>
                 </ul>
                 <div className="bg-teal-50 dark:bg-teal-900/20 p-6 rounded-xl my-6 border border-teal-100 dark:border-teal-800">
@@ -35,12 +36,14 @@ export function MaximizingTakeHomePay2026() {
             </section>
 
             <section id="pf-and-gratuity">
+                <ArticleAds />
+
                 <h2>Understanding PF and Gratuity</h2>
                 <p>
-                    <strong>Employee Provident Fund (EPF):</strong> Typically, 12% of your Basic Salary is deducted as your contribution to PF, and your employer matches this amount. This is a brilliant debt investment because it is completely tax-free (EEE status) and currently offers around 8.1% to 8.25% interest.
+                    <strong>Employee Provident Fund (EPF):</strong> Typically, 12% of your Basic Salary is deducted as your contribution to PF, and your employer matches this amount. This is a brilliant debt investment because it is completely tax-free (EEE status) and paid 8.25% interest for 2025-26. By law it is compulsory on wages up to ₹25,000 a month (₹15,000 before 17 September 2026).
                 </p>
                 <p>
-                    <strong>Gratuity:</strong> Gratuity is a reward for long-term service, calculated at 4.81% of your Basic Salary. However, it is deducted from your CTC from day one, even though you are only eligible to receive it if you complete 5 continuous years with the company. Keep this in mind when negotiating a new CTC!
+                    <strong>Gratuity:</strong> Gratuity is a reward for long-term service, calculated at 4.81% of your Basic Salary. However, it is deducted from your CTC from day one, even though permanent staff only receive it after 5 continuous years. Fixed-term employees now qualify after one year. Keep this in mind when negotiating a new CTC!
                 </p>
             </section>
 

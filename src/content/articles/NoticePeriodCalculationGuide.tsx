@@ -1,3 +1,4 @@
+import { ArticleAds } from '../../components/ArticleAds';
 import { Clock, CheckCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -40,6 +41,8 @@ export const NoticePeriodCalculationGuide = () => {
                 <li>That leaves 14 days needed from August to complete the 60-day notice.</li>
                 <li>Therefore, your Last Working Day is **August 14**.</li>
             </ul>
+
+            <ArticleAds />
 
             <h2 id="notice-buyout">3. Notice Buyout & Leaves Adjustment</h2>
             <p>

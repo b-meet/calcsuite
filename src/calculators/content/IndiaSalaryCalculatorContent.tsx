@@ -88,7 +88,7 @@ const IndiaSalaryCalculatorContent = () => {
                                 <span>- ₹6,200 (Approx)</span>
                             </div>
                             <div className="flex justify-between p-2 bg-emerald-50 dark:bg-emerald-900/10 rounded border border-emerald-100 dark:border-emerald-900/30">
-                                <span className="text-emerald-700 dark:text-emerald-400 font-bold">Net In-Hand</span>
+                                <span className="text-emerald-700 dark:text-emerald-400 font-bold">In hand, with PF capped at ₹25,000 wages</span>
                                 <span className="text-emerald-700 dark:text-emerald-400 font-bold">₹93,800</span>
                             </div>
                         </div>
@@ -109,7 +109,7 @@ const IndiaSalaryCalculatorContent = () => {
                         </h2>
                         <p className="text-slate-600 dark:text-slate-400 mb-6 leading-relaxed">
                             Middle-class Indian families in 2026 face rising education and healthcare costs. To live a
-                            comfortable life (2BHK, school fees, annual travel, and savings), here are the benchmarks:
+                            comfortable life (2BHK, school fees, annual travel, and savings), these are our rough estimates, not survey figures:
                         </p>
 
                         <div className="grid sm:grid-cols-2 gap-4">
@@ -132,7 +132,7 @@ const IndiaSalaryCalculatorContent = () => {
                             <div>
                                 <h4 className="font-bold text-orange-800 dark:text-orange-200 text-sm">The "Decent Life" Threshold</h4>
                                 <p className="text-xs text-orange-700 dark:text-orange-300 mt-1">
-                                    Annual income of <strong>₹25 Lakh (25 LPA)</strong> is a major milestone, providing roughly ₹1.5 Lakh/month in-hand. Beware of lifestyle inflation at this stage!
+                                    Annual income of <strong>₹25 Lakh (25 LPA)</strong> is a major milestone, which comes to about ₹1.76 lakh a month in hand, or ₹1.6 lakh with PF on full basic. Beware of lifestyle inflation at this stage!
                                 </p>
                             </div>
                         </div>

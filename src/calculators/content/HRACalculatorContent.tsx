@@ -66,7 +66,7 @@ const HRACalculatorContent = () => {
                             <DollarSign className="w-4 h-4 text-green-500" /> Actual HRA Received
                         </li>
                         <li className="flex items-center gap-2 text-slate-600 dark:text-slate-400 text-sm">
-                            <MapPin className="w-4 h-4 text-red-500" /> 50% of Salary (Metro) / 40% (Non-Metro)
+                            <MapPin className="w-4 h-4 text-red-500" /> 50% of salary in eight big cities, 40% elsewhere
                         </li>
                         <li className="flex items-center gap-2 text-slate-600 dark:text-slate-400 text-sm">
                             <Calculator className="w-4 h-4 text-blue-500" /> Rent Paid minus 10% of Salary
@@ -77,11 +77,11 @@ const HRACalculatorContent = () => {
 
             {/* Metro vs Non-Metro */}
             < section className="bg-slate-50 dark:bg-slate-900 rounded-2xl p-8 border border-slate-100 dark:border-slate-800" >
-                <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-6 m-0">Metro vs. Non-Metro Cities</h2>
+                <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-6 m-0">Which cities get 50%?</h2>
                 <div className="grid sm:grid-cols-2 gap-8">
                     <div>
                         <p className="text-slate-600 dark:text-slate-400 mb-6">
-                            Your city of residence affects your HRA exemption limit. Basic salary percentage limits differ based on location.
+                            From 1 April 2026 the 50% list grew from four cities to eight. Bengaluru, Hyderabad, Pune and Ahmedabad joined it. The city that counts is the one where you rent, not where your office is. HRA exemption exists only in the old tax regime.
                         </p>
                         <h3 className="font-semibold text-slate-900 dark:text-white mb-3 flex items-center gap-2 m-0">
                             <MapPin className="w-4 h-4 text-slate-500" /> City Classifications
@@ -89,17 +89,17 @@ const HRACalculatorContent = () => {
                         <div className="space-y-4">
                             <div className="bg-white dark:bg-slate-800 p-4 rounded-lg border border-slate-100 dark:border-slate-700">
                                 <div className="flex justify-between items-center mb-1">
-                                    <strong className="text-sm text-slate-900 dark:text-white">Metro Cities</strong>
+                                    <strong className="text-sm text-slate-900 dark:text-white">50% cities</strong>
                                     <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20 px-2 py-1 rounded">50% of Basic</span>
                                 </div>
-                                <p className="text-xs text-slate-500 dark:text-slate-400">Delhi, Mumbai, Kolkata, Chennai</p>
+                                <p className="text-xs text-slate-500 dark:text-slate-400">Delhi, Mumbai, Kolkata, Chennai, Bengaluru, Hyderabad, Pune, Ahmedabad</p>
                             </div>
                             <div className="bg-white dark:bg-slate-800 p-4 rounded-lg border border-slate-100 dark:border-slate-700">
                                 <div className="flex justify-between items-center mb-1">
-                                    <strong className="text-sm text-slate-900 dark:text-white">Non-Metro Cities</strong>
+                                    <strong className="text-sm text-slate-900 dark:text-white">40% cities</strong>
                                     <span className="text-xs font-bold text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-700 px-2 py-1 rounded">40% of Basic</span>
                                 </div>
-                                <p className="text-xs text-slate-500 dark:text-slate-400">All other cities and towns (e.g., Bangalore, Hyderabad, Pune)</p>
+                                <p className="text-xs text-slate-500 dark:text-slate-400">All other cities and towns, including Noida, Gurugram and Thane</p>
                             </div>
                         </div>
                     </div>

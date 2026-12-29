@@ -1,47 +1,26 @@
 import { Link } from 'react-router-dom';
-import { CALCULATOR_REFERENCES } from '../constants/calculatorReferences';
+import { TOOL_CATEGORIES, toolPath } from '../tools/links';
 
-interface SmartInternalLinkFooterProps {
-    category: string;
-    currentSlug: string;
-}
-
-export const SmartInternalLinkFooter = ({ category, currentSlug }: SmartInternalLinkFooterProps) => {
-    // Normalize to upper case for indexing
-    const catKey = category.toUpperCase();
-    const slugKey = currentSlug.toUpperCase();
-    
-    const categoryLinks = CALCULATOR_REFERENCES[catKey];
-    
-    if (!categoryLinks) return null;
-
-    // Get all slugs in the category except the current one
-    const relatedSlugs = Object.keys(categoryLinks).filter(slug => slug !== slugKey);
-    
-    // Pick up to 3 related tools
-    const displaySlugs = relatedSlugs.slice(0, 3);
-
-    if (displaySlugs.length === 0) return null;
+/** Links to the other tools in the same group. */
+export function SmartInternalLinkFooter({ category, currentSlug }: { category: string; currentSlug: string }) {
+    const group = TOOL_CATEGORIES[category];
+    const others = Object.entries(group?.tools ?? {}).filter(([slug]) => slug !== currentSlug);
+    if (others.length === 0) return null;
 
     return (
-        <div className="mt-12 pt-8 border-t border-gray-200 dark:border-gray-800">
-            <h3 className="text-xl font-bold mb-6 text-gray-900 dark:text-white">Related Tools</h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {displaySlugs.map(slug => (
+        <nav aria-label="Related tools" className="mt-12 pt-8 border-t border-slate-200 dark:border-slate-800">
+            <h2 className="text-xl font-bold mb-4 text-slate-900 dark:text-white">More for {group.label.toLowerCase()}</h2>
+            <div className="flex flex-wrap gap-2">
+                {others.map(([slug, name]) => (
                     <Link
                         key={slug}
-                        to={`/tools/${catKey.toLowerCase()}/${slug.toLowerCase()}/`}
-                        className="p-4 rounded-xl bg-gray-50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-800 hover:border-primary-500 transition-all group"
+                        to={toolPath(category, slug)}
+                        className="rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-sm text-slate-700 dark:text-slate-200 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                     >
-                        <span className="block text-sm font-medium text-primary-600 dark:text-primary-400 mb-1">
-                            {catKey.replace('_', ' ')}
-                        </span>
-                        <span className="block text-base font-semibold text-gray-900 dark:text-white group-hover:text-primary-600 dark:group-hover:text-primary-400">
-                            {slug.split('_').map(word => word.charAt(0) + word.slice(1).toLowerCase()).join(' ')} Calculator
-                        </span>
+                        {name}
                     </Link>
                 ))}
             </div>
-        </div>
+        </nav>
     );
-};
+}

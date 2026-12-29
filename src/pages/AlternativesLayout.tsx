@@ -1,7 +1,8 @@
 import { useParams, Link } from 'react-router-dom';
 import { alternativesData } from '../content/alternatives/data';
 import SEO from '../components/SEO';
-import { CheckCircle2, XCircle, ArrowRight, Zap, Smartphone, ShieldCheck, WifiOff, FileText, UserX } from 'lucide-react';
+import { AdBanner } from '../components/AdBanner';
+import { CheckCircle2, XCircle, ArrowRight, Smartphone, ShieldCheck, WifiOff, FileText, UserX } from 'lucide-react';
 import NotFound from './NotFound';
 
 export function AlternativesLayout() {
@@ -12,37 +13,12 @@ export function AlternativesLayout() {
         return <NotFound />;
     }
 
-    const reviewSchema = {
-        "@context": "https://schema.org/",
-        "@type": "Product",
-        "name": `CalcSuite alternative to ${competitor.name}`,
-        "description": competitor.metaDescription,
-        "review": {
-            "@type": "Review",
-            "reviewRating": {
-                "@type": "Rating",
-                "ratingValue": "5",
-                "bestRating": "5"
-            },
-            "author": {
-                "@type": "Organization",
-                "name": "CalcSuite Review Team"
-            }
-        },
-        "aggregateRating": {
-            "@type": "AggregateRating",
-            "ratingValue": "4.9",
-            "reviewCount": "845"
-        }
-    };
-
     return (
         <div className="bg-slate-50 dark:bg-slate-900 min-h-screen py-12 md:py-20">
             <SEO 
                 title={competitor.metaTitle.replace(' | CalcSuite', '')} // SEO component attaches suffix
                 description={competitor.metaDescription}
                 canonicalPath={`/alternatives/${competitor.id}/`}
-                jsonLd={reviewSchema}
             />
 
             <div className="max-w-4xl mx-auto px-4 md:px-6">
@@ -71,26 +47,6 @@ export function AlternativesLayout() {
                             {competitor.cta.text}
                             <ArrowRight className="w-5 h-5" />
                         </Link>
-                    </div>
-                </div>
-
-                {/* Speed Scoreboard */}
-                <div className="flex flex-col md:flex-row gap-6 mb-8">
-                    <div className="flex-1 bg-white dark:bg-slate-900 border-2 border-emerald-100 dark:border-emerald-900/50 p-6 rounded-2xl shadow-sm flex items-center justify-between">
-                        <div>
-                            <p className="text-emerald-700 dark:text-emerald-400 font-bold text-sm uppercase tracking-wide mb-1">CalcSuite Load Time</p>
-                            <h3 className="text-4xl font-black text-slate-900 dark:text-white">&lt; 0.5s</h3>
-                            <p className="text-slate-500 font-medium text-sm mt-1">Instant & Minimal Ads</p>
-                        </div>
-                        <Zap className="w-16 h-16 text-emerald-500 opacity-20" />
-                    </div>
-                    <div className="flex-1 bg-white dark:bg-slate-900 border-2 border-rose-100 dark:border-rose-900/50 p-6 rounded-2xl shadow-sm flex items-center justify-between opacity-80 hover:opacity-100 transition-opacity">
-                        <div>
-                            <p className="text-rose-700 dark:text-rose-400 font-bold text-sm uppercase tracking-wide mb-1">{competitor.name} Load Time</p>
-                            <h3 className="text-4xl font-black text-slate-900 dark:text-white">2.5s+</h3>
-                            <p className="text-slate-500 font-medium text-sm mt-1">Heavy Ad Scripts</p>
-                        </div>
-                        <XCircle className="w-16 h-16 text-rose-500 opacity-20" />
                     </div>
                 </div>
 
@@ -152,22 +108,6 @@ export function AlternativesLayout() {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                                {/* Speed */}
-                                <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-                                    <td className="px-6 py-5 font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2">
-                                        <Zap className="w-4 h-4 text-orange-500" /> Speed & Load Time
-                                    </td>
-                                    <td className="px-6 py-5 border-x border-slate-100 dark:border-slate-700 bg-blue-50/20 dark:bg-blue-900/5">
-                                        <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-bold">
-                                            <CheckCircle2 className="w-4 h-4" /> {competitor.comparison.calcSuite.speed}
-                                        </span>
-                                    </td>
-                                    <td className="px-6 py-5 text-slate-600 dark:text-slate-400 font-medium">
-                                        <span className="inline-flex items-center gap-1.5">
-                                            <XCircle className="w-4 h-4 text-rose-500 opacity-70" /> {competitor.comparison.competitor.speed}
-                                        </span>
-                                    </td>
-                                </tr>
                                 {/* Ads */}
                                 <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
                                     <td className="px-6 py-5 font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2">
@@ -220,24 +160,26 @@ export function AlternativesLayout() {
                         letting the comparison imply otherwise. */}
                     <p className="mt-4 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                         <strong className="font-semibold text-slate-600 dark:text-slate-300">How we stay free:</strong>{' '}
-                        CalcSuite is funded by a small number of clearly labelled display ads. We keep them
-                        minimal and non-intrusive — no pop-ups, no interstitials, and no ads that cover or
-                        delay your result.
+                        CalcSuite is funded by clearly labelled display ads. They never change a result.
                     </p>
                 </div>
+
+                <AdBanner />
 
                 {/* Honest Review Section */}
                 <div className="prose prose-lg prose-slate dark:prose-invert max-w-none prose-headings:font-bold prose-p:leading-relaxed bg-white dark:bg-slate-900 p-8 md:p-12 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
                     {competitor.reviewBody}
                 </div>
 
-                {/* Bottom CTA / The Switch Hook */}
+                <AdBanner />
+
+                {/* Bottom CTA */}
                 <div className="mt-16 text-center bg-blue-50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900 p-10 rounded-3xl shadow-sm">
                     <h3 className="text-3xl font-bold text-slate-900 dark:text-white mb-4">
                         Tired of ad clutter and slow calculators?
                     </h3>
                     <p className="text-lg text-slate-600 dark:text-slate-400 mb-8 max-w-xl mx-auto font-medium">
-                        Try the lightweight, modern alternative. Join thousands of users who have switched to CalcSuite for their personal and professional financial modeling.
+                        Open the calculator and check a number you already know. If it matches, you have a new bookmark.
                     </p>
                     <Link 
                         to={competitor.cta.link}

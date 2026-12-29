@@ -24,7 +24,7 @@ export function TopicHub() {
             bg: "bg-blue-50 dark:bg-blue-900/20"
         },
         {
-            title: "Income Tax (FY 2025-26)",
+            title: "Income Tax (2026-27)",
             path: "/calculator/india-tax/",
             icon: FileText,
             color: "text-emerald-500",

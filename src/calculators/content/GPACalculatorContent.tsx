@@ -1,14 +1,7 @@
-import { BookOpen, TrendingUp, CheckCircle, Target, Globe, GraduationCap, ShieldCheck, HelpCircle } from 'lucide-react';
-import type { CalculatorDef } from '../registry';
-import { FaqAccordion } from '../../components/FaqAccordion';
+import { Link } from 'react-router-dom';
+import { BookOpen, TrendingUp, CheckCircle, Target, Globe, GraduationCap, ShieldCheck } from 'lucide-react';
 
-interface GPACalculatorContentProps {
-    calculatorDef?: CalculatorDef;
-}
-
-const GPACalculatorContent = ({ calculatorDef }: GPACalculatorContentProps) => {
-    const faqs = calculatorDef?.faqs ?? [];
-
+const GPACalculatorContent = () => {
     return (
         <div className="space-y-16 not-prose">
             {/* Hero SEO Section */}
@@ -119,12 +112,12 @@ const GPACalculatorContent = ({ calculatorDef }: GPACalculatorContentProps) => {
                         <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
                             Many companies and universities ask for marks in percentages rather than CGPA. In India, there is no universal conversion formula because every university follows its own grading curve.
                         </p>
-                        <p className="text-slate-700 dark:text-slate-300 leading-relaxed font-bold">
-                            However, the most commonly accepted formula (historically used by CBSE and many state universities) is:
+                        <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                            The same 8.0 CGPA is 80% at Anna University, 76% under the CBSE rule, 72.5% at VTU and 71.2% at SPPU.
                         </p>
-                        <div className="bg-white dark:bg-slate-800 p-4 rounded-xl border border-amber-200 dark:border-slate-700 font-mono text-center text-lg font-bold text-amber-700 dark:text-amber-400 shadow-sm mt-4">
-                            Percentage = CGPA × 9.5
-                        </div>
+                        <Link to="/calculator/cgpa-to-percentage/" className="inline-block rounded-xl bg-amber-500 px-5 py-3 font-bold text-slate-900 no-underline">
+                            Convert with your university’s formula
+                        </Link>
                     </div>
                     <div className="flex-1 w-full bg-white dark:bg-slate-800 p-6 rounded-2xl border border-amber-100 dark:border-slate-700 shadow-sm">
                         <h3 className="font-semibold text-slate-900 dark:text-white mb-4">Important Warning</h3>
@@ -132,7 +125,7 @@ const GPACalculatorContent = ({ calculatorDef }: GPACalculatorContentProps) => {
                             <li className="flex items-start gap-3">
                                 <ShieldCheck className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
                                 <span className="text-sm text-slate-600 dark:text-slate-400">
-                                    <strong>Check Your University Rules:</strong> Universities like Mumbai University or VTU may have completely different conversion formulas (e.g., [CGPA - 0.75] × 10). Always check the back of your official marksheet.
+                                    <strong>Check Your University Rules:</strong> The formula is usually printed on the back of your mark sheet. It can also change between schemes at the same university.
                                 </span>
                             </li>
                             <li className="flex items-start gap-3">
@@ -173,19 +166,6 @@ const GPACalculatorContent = ({ calculatorDef }: GPACalculatorContentProps) => {
                     </div>
                 </div>
             </section>
-
-            {/* FAQs */}
-            {faqs && faqs.length > 0 && (
-                <section>
-                    <div className="flex items-center gap-3 mb-8">
-                        <div className="w-10 h-10 bg-slate-200 dark:bg-slate-700 rounded-xl flex items-center justify-center shadow-inner">
-                            <HelpCircle className="w-5 h-5 text-slate-600 dark:text-slate-300" />
-                        </div>
-                        <h2 className="text-2xl font-bold text-slate-900 dark:text-white m-0">Frequently Asked Questions</h2>
-                    </div>
-                    <FaqAccordion items={faqs} />
-                </section>
-            )}
         </div>
     );
 };

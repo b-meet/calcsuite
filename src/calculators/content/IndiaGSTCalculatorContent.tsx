@@ -57,7 +57,7 @@ const IndiaGSTCalculatorContent = () => {
                     <div>
                         <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-4 m-0">What is the GST Rate in India (2026)?</h2>
                         <p className="text-lg text-slate-600 dark:text-slate-300 leading-relaxed m-0">
-                            As of January 2026, India follows a streamlined 4-tier GST structure: <strong>0% (Essentials)</strong>, <strong>5% (Merit Goods)</strong>, <strong>18% (Standard Services & Goods)</strong>, and <strong>40% (Luxury & Sin Goods)</strong>. The previous 12% and 28% slabs have been subsumed into these new categories to simplify compliance.
+                            Since 22 September 2025, India follows a streamlined 4-tier GST structure: <strong>0% (Essentials)</strong>, <strong>5% (Merit Goods)</strong>, <strong>18% (Standard Services & Goods)</strong>, and <strong>40% (Luxury & Sin Goods)</strong>. The previous 12% and 28% slabs have been subsumed into these new categories to simplify compliance.
                         </p>
                     </div>
                 </div>
@@ -104,7 +104,7 @@ const IndiaGSTCalculatorContent = () => {
                         Executive Summary (BLUF)
                     </h3>
                     <p className="text-blue-800 dark:text-blue-300 m-0 leading-relaxed">
-                        The <strong>January 2026 GST Amendment</strong> has fundamentally streamlined India's indirect tax structure. The cluttered multi-rate system has been replaced with four distinct slabs: <strong>0% (Exempt)</strong>, <strong>5% (Merit)</strong>, <strong>18% (Standard)</strong>, and <strong>40% (Luxury/Sin)</strong>. This calculator is fully updated to reflect these changes, helping you compute accurate tax liability whether you are a business owner filing GSTR-1 or a consumer verifying an invoice.
+                        The <strong>September 2025 GST reform</strong> has fundamentally streamlined India's indirect tax structure. The cluttered multi-rate system has been replaced with four distinct slabs: <strong>0% (Exempt)</strong>, <strong>5% (Merit)</strong>, <strong>18% (Standard)</strong>, and <strong>40% (Luxury/Sin)</strong>. This calculator is fully updated to reflect these changes, helping you compute accurate tax liability whether you are a business owner filing GSTR-1 or a consumer verifying an invoice.
                     </p>
                 </div>
 
@@ -281,7 +281,7 @@ const IndiaGSTCalculatorContent = () => {
                             <p className="text-sm text-slate-600 dark:text-slate-400">
                                 <strong>Affordable Housing:</strong> 1% without ITC.<br />
                                 <strong>Non-Affordable:</strong> 5% without ITC.<br />
-                                <strong>Commercial:</strong> 12% with ITC.<br />
+                                <strong>Commercial:</strong> 12% effective with ITC (18% after the one-third land deduction).<br />
                                 <em className="text-xs text-slate-500 block mt-2">Note: GST is not applicable on sale of completed properties (OC received) or land sales.</em>
                             </p>
                         </div>
@@ -289,8 +289,8 @@ const IndiaGSTCalculatorContent = () => {
                             <h3 className="font-bold text-slate-900 dark:text-white mb-2">Textiles & Apparel</h3>
                             <p className="text-sm text-slate-600 dark:text-slate-400">
                                 <strong>Cotton / Natural Fiber:</strong> 5%<br />
-                                <strong>Man-made / Synthetic:</strong> 12% (Inverted Duty Structure issues often arise here).<br />
-                                <strong>Apparel &gt; ₹1,000:</strong> 12%
+                                <strong>Man-made fibre and yarn:</strong> 5%<br />
+                                <strong>Clothes:</strong> 5% up to ₹2,500 a piece, 18% above
                             </p>
                         </div>
                     </div>
