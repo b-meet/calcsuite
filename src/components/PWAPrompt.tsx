@@ -14,7 +14,7 @@ export function PWAPrompt() {
     useEffect(() => {
         // 1. Check if already running in standalone mode (installed)
         const isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
-            (window.navigator as any).standalone === true; // For iOS
+            ('standalone' in navigator && navigator.standalone === true); // For iOS
 
         if (isStandalone) {
             localStorage.setItem('pwa-installed', 'true');

@@ -1,20 +1,6 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { X, type LucideIcon } from 'lucide-react';
-
-/**
- * How much of the bottom of the screen a Google ad is stuck to. Google puts it above
- * everything else, so a box underneath can't be clicked and its buttons sit on the ad.
- */
-function measureBottomAd(): number {
-    let covered = 0;
-    document.querySelectorAll('ins.adsbygoogle').forEach((ad) => {
-        if (getComputedStyle(ad).position !== 'fixed') return;
-        const { top, bottom, height } = ad.getBoundingClientRect();
-        const isStrip = height > 0 && height < window.innerHeight / 2 && bottom >= window.innerHeight - 1;
-        if (isStrip) covered = Math.max(covered, window.innerHeight - top);
-    });
-    return covered;
-}
+import { useStickyAds } from '../hooks/useStickyAds';
 
 interface CornerBoxProps {
     icon: LucideIcon;
@@ -26,19 +12,13 @@ interface CornerBoxProps {
 
 /** A small box in the bottom corner. Show it inside CornerBoxes, which keeps two from overlapping. */
 export function CornerBox({ icon: Icon, title, text, onClose, action }: CornerBoxProps) {
-    const [adHeight, setAdHeight] = useState(measureBottomAd);
-
-    // Google can add or remove its ad at any time.
-    useEffect(() => {
-        const timer = setInterval(() => setAdHeight(measureBottomAd()), 1000);
-        return () => clearInterval(timer);
-    }, []);
+    const stickyAds = useStickyAds();
 
     return (
         <section
             data-corner-box
             aria-label={title}
-            style={{ marginBottom: adHeight }}
+            style={{ marginBottom: stickyAds.bottom }}
             className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-600 dark:bg-slate-800 dark:shadow-black/50"
         >
             <div className="flex items-start gap-3">
