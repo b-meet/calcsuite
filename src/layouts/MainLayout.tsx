@@ -7,8 +7,7 @@ import { KofiWidget } from '../components/KofiWidget';
 import { AsideAds } from '../components/AsideAds';
 
 import { HousePromo } from '../components/HousePromo';
-import { PWAPrompt } from '../components/PWAPrompt';
-import { PWAUpdatePrompt } from '../components/PWAUpdatePrompt';
+import { CornerBoxes } from '../components/CornerBoxes';
 import { useState, useEffect } from 'react';
 import { cn } from '../utils/cn';
 
@@ -61,8 +60,7 @@ export function MainLayout() {
 
                 <Footer />
             </div>
-            <PWAPrompt />
-            <PWAUpdatePrompt />
+            <CornerBoxes />
         </div>
     );
 }

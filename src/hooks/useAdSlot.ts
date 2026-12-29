@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { isPrerender } from '../utils/isPrerender';
 
 declare global {
     interface Window {
@@ -29,7 +30,7 @@ export function useAdSlot(enabled = true) {
         if (!enabled || !element) return;
 
         // The build-time prerender must not save a half-loaded slot into the HTML.
-        if (navigator.userAgent === 'ReactSnap') return;
+        if (isPrerender) return;
 
         const read = () => {
             const value = element.getAttribute('data-ad-status');
