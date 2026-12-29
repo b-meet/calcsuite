@@ -31,7 +31,7 @@ export const EighthPayCommission = () => (
             worth after DA, which most headlines skip.
         </p>
 
-        <ArticleAds />
+        <ArticleAds slot={1} />
 
         <h2 id="real-raise">Why a factor of 2 does not double your pay</h2>
         <p>

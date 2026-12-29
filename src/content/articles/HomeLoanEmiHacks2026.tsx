@@ -25,7 +25,7 @@ export function HomeLoanEmiHacks2026() {
             </section>
 
             <section id="tenure-vs-emi">
-                <ArticleAds />
+                <ArticleAds slot={1} />
 
                 <h2>Reduce Tenure vs Reduce EMI</h2>
                 <p>

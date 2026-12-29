@@ -7,10 +7,10 @@ interface PercentageChangeContentProps {
 }
 
 const relatedCalculators = [
-    { href: '/calculator/percentage', label: 'Percentage Calculator' },
-    { href: '/calculator/discount', label: 'Discount Calculator' },
-    { href: '/calculator/inflation', label: 'Inflation Calculator' },
-    { href: '/calculator/india-salary', label: 'Salary Calculator' },
+    { href: '/calculator/percentage/', label: 'Percentage Calculator' },
+    { href: '/calculator/discount/', label: 'Discount Calculator' },
+    { href: '/calculator/inflation/', label: 'Inflation Calculator' },
+    { href: '/calculator/india-salary/', label: 'Salary Calculator' },
 ];
 
 export default function PercentageChangeContent({ calculatorDef }: PercentageChangeContentProps) {

@@ -43,7 +43,7 @@ export const WillAiTakeMyJob = () => (
             you will lose your job.
         </p>
 
-        <ArticleAds />
+        <ArticleAds slot={1} />
 
         <h2 id="freshers">If you are a fresher</h2>
         <p>

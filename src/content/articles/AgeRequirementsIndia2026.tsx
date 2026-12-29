@@ -82,7 +82,7 @@ export const AgeRequirementsIndia2026 = () => {
                 </ul>
             </div>
 
-            <ArticleAds />
+            <ArticleAds slot={1} />
 
             <h2 id="aadhaar-verification">3. Aadhaar Card & Identity Documents</h2>
             <p>

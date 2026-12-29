@@ -2,7 +2,7 @@ import type { HeroContent } from '../calculators/pageHeroContent';
 
 export function QuickAnswer({ content }: { content: HeroContent }) {
     return (
-        <section className="mb-8 max-w-2xl mx-auto">
+        <section className="mb-8">
             <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm p-5 sm:p-6">
                 <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-3">Quick answer</h2>
                 <p className="text-sm sm:text-base leading-7 text-slate-600 dark:text-slate-300 mb-5">{content.answer}</p>

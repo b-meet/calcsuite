@@ -68,7 +68,7 @@ export const SafeInvestingTrio2026 = () => {
                 </div>
             </div>
 
-            <ArticleAds />
+            <ArticleAds slot={1} />
 
             <h2 id="lock-in-and-liquidity">Lock-in Periods & Liquidity</h2>
             <p>

@@ -1,9 +1,11 @@
+import SEO from '../../components/SEO';
 import { Mail, MessageSquare, ExternalLink } from 'lucide-react';
 import { EXTERNAL_LINKS } from '../../constants/links';
 
 const Contact = () => {
     return (
         <div className="min-h-screen bg-slate-50 dark:bg-slate-900 py-8 px-2 sm:px-4 lg:px-8">
+            <SEO title="Contact CalcSuite" description="Report a wrong result, suggest a calculator or ask a question." canonicalPath="/contact/" />
             <div className="max-w-3xl mx-auto">
                 <div className="bg-white dark:bg-slate-800 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
                     <div className="bg-slate-900 dark:bg-slate-950 px-4 sm:px-8 py-8 sm:py-12 text-center">

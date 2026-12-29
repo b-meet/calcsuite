@@ -44,7 +44,7 @@ export function MainLayout() {
                         <div>
                             {/* Tool pages go straight to the tool, and desktop has the sidebar. */}
                             {showAds && !isToolPage && (
-                                <HousePromo path={location.pathname} variant="compact" className="mb-4 lg:hidden" />
+                                <HousePromo path={location.pathname} slot={3} variant="compact" className="mb-4 lg:hidden" />
                             )}
                             <Outlet />
                         </div>

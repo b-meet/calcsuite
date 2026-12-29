@@ -89,7 +89,7 @@ export const SITE_PROMOS: HousePromoDef[] = [
     {
         id: 'widget',
         brand: 'CalcSuite',
-        title: 'Put a CalcSuite calculator on your own site',
+        title: 'Put our BMI calculator on your own site',
         subtitle: 'Copy one snippet and it matches your colours.',
         ctaText: 'Get the widget',
         link: '/widget-generator/',

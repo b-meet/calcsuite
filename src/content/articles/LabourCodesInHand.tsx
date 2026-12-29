@@ -43,7 +43,7 @@ export const LabourCodesInHand = () => (
             Switch between PF at the legal limit and PF on full basic to see both results for your CTC.
         </ToolLink>
 
-        <ArticleAds />
+        <ArticleAds slot={1} />
 
         <h2 id="fifty-percent">The 50% wage rule</h2>
         <p>

@@ -50,7 +50,7 @@ export const SipVsLumpsum2026Markets = () => {
                 </Link>
             </div>
 
-            <ArticleAds />
+            <ArticleAds slot={1} />
 
             <h2 id="lumpsum-timing">The "Lumpsum Timing" Myth</h2>
             <p>

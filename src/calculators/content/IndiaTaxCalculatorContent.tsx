@@ -1,39 +1,9 @@
 import { NEW_REGIME_SLABS, TAX_YEAR } from '../../utils/indiaTax';
 import { DollarSign, Scale, CheckCircle, FileText, TrendingUp, Users } from 'lucide-react';
-import { Helmet } from 'react-helmet-async';
 
 const IndiaTaxCalculatorContent = () => {
     return (
         <div className="space-y-12">
-            <Helmet>
-                <script type="application/ld+json">
-                    {JSON.stringify([
-                        {
-                            "@context": "https://schema.org",
-                            "@type": "FAQPage",
-                            "mainEntity": [
-                                {
-                                    "@type": "Question",
-                                    "name": "Is income tax zero up to ₹12 lakh?",
-                                    "acceptedAnswer": {
-                                        "@type": "Answer",
-                                        "text": "Yes, potentially under New Regime with rebate limits."
-                                    }
-                                },
-                                {
-                                    "@type": "Question",
-                                    "name": "Can I switch regimes every year?",
-                                    "acceptedAnswer": {
-                                        "@type": "Answer",
-                                        "text": "Salaried people - Yes. Business owners - No (once switched, it sticks)."
-                                    }
-                                }
-                            ]
-                        }
-                    ])}
-                </script>
-            </Helmet>
-
             {/* Intro Section */}
             <section className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm border border-slate-100 dark:border-slate-700">
                 <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-6 m-0">India Income Tax Calculator for Tax Year {TAX_YEAR}</h2>

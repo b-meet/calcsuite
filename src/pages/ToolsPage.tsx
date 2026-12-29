@@ -8,7 +8,7 @@ import { SmartInternalLinkFooter } from '../components/SmartInternalLinkFooter';
 import SEO, { buildBreadcrumbJsonLd, toAbsoluteUrl } from '../components/SEO';
 import { FormulaCalculator } from '../components/formula/FormulaCalculator';
 import { ToolDetails } from '../components/formula/ToolDetails';
-import { CONTENT_UPDATED } from '../config/contentDates';
+import { updatedOn } from '../config/contentDates';
 import { SITE_NAME, SITE_URL } from '../config/site';
 import { AUTHOR } from '../constants/author';
 import { ShareableResultProvider } from '../context/ShareableResultProvider';
@@ -44,7 +44,7 @@ export default function ToolsPage() {
         operatingSystem: 'Any',
         inLanguage: 'en',
         isAccessibleForFree: true,
-        dateModified: CONTENT_UPDATED,
+        dateModified: updatedOn(path),
         author: { '@type': 'Person', name: AUTHOR.name, url: AUTHOR.profileUrl },
         publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
     };
@@ -72,7 +72,7 @@ export default function ToolsPage() {
 
             <ArticleAds />
             <ToolDetails def={def} />
-            <HousePromo path={path} className="mt-10" />
+            <HousePromo path={path} slot={1} className="mt-10" />
             <AdBanner />
             <SmartInternalLinkFooter category={group} currentSlug={id} />
         </div>

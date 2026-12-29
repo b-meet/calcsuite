@@ -154,7 +154,7 @@ async function generateShareImage(
         // ── URL line ──
         ctx.fillStyle = 'rgba(255,255,255,0.35)';
         ctx.font = '10px system-ui, -apple-system, sans-serif';
-        ctx.fillText('calcsuite.xyz/brain-training/kenken', W / 2, H - 15);
+        ctx.fillText('calcsuite.in/brain-training/kenken', W / 2, H - 15);
 
         // Export
         return new Promise(resolve => {

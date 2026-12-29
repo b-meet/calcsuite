@@ -32,6 +32,9 @@ import { AUTHOR } from '../constants/author';
 import { SITE_URL } from '../config/site';
 import NotFound from './NotFound';
 
+/** schema.org wants ISO dates; the post list stores "August 22, 2026". */
+const isoDate = (date: string) => new Date(`${date} 12:00 UTC`).toISOString().slice(0, 10);
+
 export function ArticleLayout() {
     const { articleId } = useParams();
     const [isShared, setIsShared] = useState(false);
@@ -112,8 +115,8 @@ export function ArticleLayout() {
                     description: post.excerpt,
                     image: `${SITE_URL}/pwa-512x512.png`,
                     author: AUTHOR.name,
-                    // schema.org wants ISO dates; the post list stores "August 22, 2026".
-                    datePublished: new Date(`${post.date} 12:00 UTC`).toISOString().slice(0, 10),
+                    datePublished: isoDate(post.date),
+                    dateModified: isoDate(post.updated ?? post.date),
                     url: `https://calcsuite.in/resources/${post.id}/`
                 }}
             />
@@ -155,7 +158,7 @@ export function ArticleLayout() {
                     <div className="flex flex-wrap items-center gap-6 text-slate-500 dark:text-slate-400 text-sm border-b border-slate-100 dark:border-slate-800 pb-8">
                         <div className="flex items-center gap-2">
                             <Calendar className="w-4 h-4" />
-                            {post.date}
+                            {post.date}{post.updated && ` (updated ${post.updated})`}
                         </div>
                         <div className="flex items-center gap-2">
                             <Clock className="w-4 h-4" />

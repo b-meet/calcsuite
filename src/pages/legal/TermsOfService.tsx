@@ -1,8 +1,10 @@
+import SEO from '../../components/SEO';
 import { AlertTriangle, FileText } from 'lucide-react';
 
 const TermsOfService = () => {
     return (
         <div className="min-h-screen bg-slate-50 py-8 px-2 sm:px-4 lg:px-8">
+            <SEO title="Terms of Service" description="The terms for using CalcSuite calculators and tools." canonicalPath="/terms/" />
             <div className="max-w-4xl mx-auto bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
                 <div className="bg-slate-900 px-4 sm:px-8 py-8 sm:py-10 text-white">
                     <h1 className="text-3xl font-bold mb-4 flex items-center gap-3">
@@ -87,7 +89,7 @@ const TermsOfService = () => {
 
                     <section className="border-t border-slate-200 pt-8">
                         <p className="text-sm text-slate-500 text-center">
-                            Last Updated: {new Date().toLocaleDateString()}
+                            Last updated: 2026-03-24
                         </p>
                     </section>
 

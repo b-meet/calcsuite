@@ -45,7 +45,8 @@ export function useAdSlot(enabled = true) {
                 (window.adsbygoogle = window.adsbygoogle || []).push({});
             } catch (error) {
                 console.warn('AdSense request failed:', error);
-                setStatus('unfilled');
+                // The observer above picks this up, as it does Google's own answer.
+                element.setAttribute('data-ad-status', 'unfilled');
             }
         }
 

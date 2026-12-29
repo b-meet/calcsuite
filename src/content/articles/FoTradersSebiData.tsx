@@ -42,7 +42,7 @@ export const FoTradersSebiData = () => (
             Put in one of your usual trades and see how far the price must move before you make anything.
         </ToolLink>
 
-        <ArticleAds />
+        <ArticleAds slot={1} />
 
         <h2 id="habits">The habits behind the rest</h2>
         <p>

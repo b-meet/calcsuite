@@ -17,10 +17,11 @@ import { useFavorites } from '../hooks/useFavorites';
 import { Share2, Star } from 'lucide-react';
 import { cn } from '../utils/cn';
 import { AdBanner } from '../components/AdBanner';
+import { isEmbeddable } from '../widget/supportedCalculators';
 import { ArticleAds } from '../components/ArticleAds';
 import { HousePromo } from '../components/HousePromo';
 import { QuickAnswer } from '../components/QuickAnswer';
-import { CONTENT_UPDATED } from '../config/contentDates';
+import { updatedOn } from '../config/contentDates';
 import { ToolContext } from '../components/ToolContext';
 import { getCalculatorHeroContent } from '../calculators/pageHeroContent';
 import StructuredData from '../components/StructuredData';
@@ -107,7 +108,7 @@ export function CalculatorPage() {
         browserRequirements: 'Requires JavaScript',
         inLanguage: 'en',
         isAccessibleForFree: true,
-        dateModified: CONTENT_UPDATED,
+        dateModified: updatedOn(canonicalPath.endsWith('/') ? canonicalPath : `${canonicalPath}/`),
         offers: {
             '@type': 'Offer',
             price: '0',
@@ -208,7 +209,7 @@ export function CalculatorPage() {
                 jsonLd={[webApplicationJsonLd, breadcrumbJsonLd, ...(howToJsonLd ? [howToJsonLd] : [])]}
             />
 
-            <div className="mb-6 max-w-2xl mx-auto">
+            <div className="mb-6">
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                     <div className="flex-1 text-center sm:text-left">
                         <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-2">{pageTitle}</h1>
@@ -278,7 +279,7 @@ export function CalculatorPage() {
                 </div>
 
                 <ShareBar
-                    calculatorId={calculatorDef.id}
+                    calculatorId={isEmbeddable(calculatorDef.id) ? calculatorDef.id : undefined}
                     calculatorName={calculatorDef.name}
                     canonicalPath={canonicalPath}
                 />
@@ -290,7 +291,7 @@ export function CalculatorPage() {
             {!answerFirst && quickAnswer}
 
             {hasScenarios && (
-                <section className="mb-8 max-w-2xl mx-auto">
+                <section className="mb-8">
                     <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300 mb-3">
                         {SCENARIO_HEADINGS[calculatorDef.id] ?? 'More on this calculator'}
                     </h2>
@@ -314,7 +315,7 @@ export function CalculatorPage() {
             )}
 
             {showCompactVisibleFaqs && (
-                <section className="mt-12 max-w-2xl mx-auto">
+                <section className="mt-12">
                     <StructuredData type="FAQPage" data={calculatorDef.faqs} />
                     <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm p-5 sm:p-6">
                         <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-5">
@@ -339,7 +340,7 @@ export function CalculatorPage() {
                 </section>
             )}
 
-            <HousePromo path={canonicalPath} />
+            <HousePromo path={canonicalPath} slot={1} />
 
             <AdBanner />
 

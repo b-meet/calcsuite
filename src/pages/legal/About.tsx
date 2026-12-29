@@ -1,3 +1,4 @@
+import SEO from '../../components/SEO';
 import { Link } from 'react-router-dom';
 import { Calculator, ShieldCheck, Heart } from 'lucide-react';
 import { AUTHOR } from '../../constants/author';
@@ -5,6 +6,7 @@ import { AUTHOR } from '../../constants/author';
 const About = () => {
     return (
         <div className="min-h-screen bg-slate-50 dark:bg-slate-900 py-8 px-2 sm:px-4 lg:px-8">
+            <SEO title="About CalcSuite" description="Who builds CalcSuite, how the calculators are checked, and how the site is funded." canonicalPath="/about/" />
             <div className="max-w-4xl mx-auto">
                 <div className="text-center mb-16">
                     <h1 className="text-4xl font-bold text-slate-900 dark:text-white mb-4">About CalcSuite</h1>

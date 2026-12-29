@@ -3,6 +3,7 @@ import { ChevronRight, Home } from 'lucide-react';
 import { cn } from '../utils/cn';
 import { calculatorRegistry, categories } from '../calculators/registry';
 import { TOOL_CATEGORIES } from '../tools/links';
+import { alternativesData } from '../content/alternatives/data';
 import { blogPosts } from '../constants/blogPosts';
 
 export default function Breadcrumbs({ items, className }: { items?: { label: string; href: string }[], className?: string }) {
@@ -31,6 +32,17 @@ export default function Breadcrumbs({ items, className }: { items?: { label: str
                 breadcrumbItems[1].href = `/calculator/${calculator.id}/`;
                 if (scenario) breadcrumbItems.push({ label: scenario.name, href: location.pathname });
             }
+        } else if (pathnames[0] === 'salary' && pathnames[1]) {
+            breadcrumbItems = [
+                { label: 'In-hand salary', href: '/calculator/india-salary/' },
+                { label: pathnames[1].replace(/-lpa-in-hand$/, ' LPA in hand'), href: location.pathname }
+            ];
+        } else if (pathnames[0] === 'alternatives' && pathnames[1]) {
+            // There is no /alternatives/ index; the directory lists them all.
+            breadcrumbItems = [
+                { label: 'All tools', href: '/directory/' },
+                { label: `${alternativesData[pathnames[1]]?.name ?? 'Another site'} compared`, href: location.pathname }
+            ];
         } else if (pathnames[0] === 'tools' && pathnames.length === 3) {
             // /tools/<category>/ has no page of its own, so it isn't linked.
             breadcrumbItems = [

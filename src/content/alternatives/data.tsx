@@ -297,6 +297,6 @@ export const alternativesData: Record<string, CompetitorData> = {
             calcSuite: { ads: 'Zero Cross-Selling', mobile: 'Perfect', offline: 'Supported', slabs: 'Advanced Amortization' },
             competitor: { ads: 'Aggressive Sales', mobile: 'Cluttered', offline: 'No', slabs: 'Basic' }
         },
-        cta: { text: 'Open the Free EMI Calculator', link: '/calculator/emi/' }
+        cta: { text: 'Open the EMI Calculator', link: '/calculator/india-emi/' }
     }
 };

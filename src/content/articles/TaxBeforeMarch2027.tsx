@@ -55,7 +55,7 @@ export const TaxBeforeMarch2027 = () => (
             Enter your salary and deductions and see which one costs you less.
         </ToolLink>
 
-        <ArticleAds />
+        <ArticleAds slot={1} />
 
         <h2 id="old">If the old regime wins for you</h2>
         <ul>

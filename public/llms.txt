@@ -42,7 +42,7 @@ Each tool page shows its formula, states its assumptions and names the official 
 
 ## Embeddable widget
 
-- [Widget generator](https://calcsuite.in/widget-generator/): most calculators can be embedded with one HTML snippet and one async script. No account, API key or usage limit. The credit link in the snippet must stay visible.
+- [Widget generator](https://calcsuite.in/widget-generator/): the BMI calculator can be embedded with one HTML snippet and one async script. No account, API key or usage limit. The credit link in the snippet must stay visible.
 
 ## Who is behind it
 

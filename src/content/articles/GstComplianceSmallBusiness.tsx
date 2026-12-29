@@ -66,7 +66,7 @@ export const GstComplianceSmallBusiness = () => {
                 </Link>
             </div>
 
-            <ArticleAds />
+            <ArticleAds slot={1} />
 
             <h2 id="ecommerce-relaxation">E-commerce Relaxation for Local Sellers</h2>
             <p>

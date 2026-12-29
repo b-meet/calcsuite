@@ -42,7 +42,7 @@ export const NoticePeriodCalculationGuide = () => {
                 <li>Therefore, your Last Working Day is **August 14**.</li>
             </ul>
 
-            <ArticleAds />
+            <ArticleAds slot={1} />
 
             <h2 id="notice-buyout">3. Notice Buyout & Leaves Adjustment</h2>
             <p>

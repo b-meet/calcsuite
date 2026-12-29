@@ -36,7 +36,7 @@ export function MaximizingTakeHomePay2026() {
             </section>
 
             <section id="pf-and-gratuity">
-                <ArticleAds />
+                <ArticleAds slot={1} />
 
                 <h2>Understanding PF and Gratuity</h2>
                 <p>
